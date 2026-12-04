@@ -1,0 +1,2080 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b13">
+  <meta name="description" content="RigReady — محلل توافق العتاد والأداء: قارن جهازك مع 100 لعبة و100 تطبيق، واحصل على اقتراح ترقية مع فحص السوكيت والباور.">
+  <meta property="og:title" content="RigReady — محلل توافق العتاد والأداء">
+  <meta property="og:description" content="هل جهازك يشغّل لعبتك؟ قدّر الأداء وقارن الترقيات.">
+  <title>RigReady — عالم الأداء</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b13;
+      --panel: #111522;
+      --panel-2: #171d2d;
+      --line: #29334a;
+      --text: #edf4ff;
+      --muted: #b6c2d6;
+      --cyan: #00e5ff;
+      --purple: #b388ff;
+      --green: #28e69a;
+      --yellow: #ffda69;
+      --red: #ff6878;
+      --radius: 14px;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 10% 0%, #00e5ff12, transparent 38rem),
+        radial-gradient(ellipse at 90% 15%, #b388ff12, transparent 35rem),
+        var(--bg);
+      line-height: 1.65;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+    }
+    [hidden] { display: none !important; }
+    .splash {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      overflow: auto;
+      background:
+        radial-gradient(ellipse at 50% 35%, #102536 0, #0b101c 42%, #080a11 100%);
+    }
+    .splash-card {
+      width: min(760px, 100%);
+      padding: clamp(24px, 5vw, 56px);
+      border: 1px solid #00e5ff55;
+      border-radius: 20px;
+      background: #101725;
+      box-shadow: 0 0 50px #00d9ff12, inset 0 0 28px #00d9ff08;
+      text-align: center;
+      animation: splash-enter .65s cubic-bezier(.16,1,.3,1) both;
+    }
+    @keyframes splash-enter {
+      from { opacity: 0; transform: translateY(18px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 62px;
+      height: 62px;
+      border: 1px solid #00e5ff88;
+      border-radius: 18px;
+      color: var(--cyan);
+      font-size: 1.5rem;
+      font-weight: 900;
+      box-shadow: 0 0 28px #00e5ff20;
+      animation: mark-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes mark-pulse {
+      50% { box-shadow: 0 0 34px #00e5ff45; transform: translateY(-2px); }
+    }
+    .eyebrow {
+      color: var(--cyan);
+      font: 700 .78rem/1.5 Consolas, monospace;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .splash h1 { margin: 18px 0 10px; font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1.15; }
+    .splash p { max-width: 58ch; margin: 0 auto; color: var(--muted); font-size: 1.05rem; }
+    .splash-stats { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 28px 0; }
+    .splash-stats span { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: #c9d5e8; background: #0c111c; }
+    .app { width: min(1360px, 100%); margin: auto; padding: 20px; }
+    .topbar, .panel, .app-header {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #111522ed;
+    }
+    .app-header { padding: 20px; margin-bottom: 16px; }
+    .header-row, .section-heading, .rig-row, .saved-row {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { line-height: 1.3; }
+    .app-header h1 { margin: 6px 0; font-size: clamp(1.35rem, 3vw, 2rem); }
+    .muted, .app-header p { color: var(--muted); }
+    .app-header p { margin: 0; }
+    .controls, .tabs, .chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .tabs { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .btn, .tab, .chip {
+      min-height: 42px; padding: 8px 14px; border: 1px solid var(--line);
+      border-radius: 9px; background: #151b2a; cursor: pointer;
+      transition: border-color .18s, background .18s, transform .18s, box-shadow .18s;
+    }
+    .btn:hover, .tab:hover, .chip:hover { border-color: var(--cyan); }
+    .btn:hover, .tab:hover, .chip:hover { transform: translateY(-1px); box-shadow: 0 5px 18px #00e5ff12; }
+    .btn-primary, .tab.active { border-color: var(--cyan); color: var(--cyan); background: #07303a; }
+    .btn-purple { border-color: #9c6cff88; color: var(--purple); }
+    .btn-danger { color: var(--red); }
+    .rig-panel { padding: 16px; margin-bottom: 16px; }
+    .rig-row { justify-content: flex-start; }
+    .cpu-selection-name { display: block; color: var(--muted); font-size: .8rem; line-height: 1.5; overflow-wrap: anywhere; direction: ltr; text-align: start; }
+    #cpu, #compare-cpu-a, #compare-cpu-b { direction: ltr; text-align: left; }
+    .estimate-note { color: var(--muted); font-size: .82rem; line-height: 1.6; }
+    .badge-row .availability-label { color: var(--muted); font-size: .75rem; }
+    .rating { white-space: normal; text-align: center; }
+
+    .field { display: grid; gap: 5px; min-width: 140px; flex: 1 1 150px; }
+    .field label { color: var(--muted); font-size: .88rem; font-weight: 650; }
+    input, select {
+      width: 100%; min-height: 42px; padding: 8px 11px;
+      border: 1px solid #3a4760; border-radius: 8px; background: #0c111c; color: var(--text);
+    }
+    .panel { padding: 18px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: section-enter .26s cubic-bezier(.16,1,.3,1) both; }
+    @keyframes section-enter {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .catalog-tools { display: grid; grid-template-columns: minmax(200px, 2fr) minmax(150px, 1fr); gap: 12px; margin-bottom: 14px; }
+    .chips { margin: 14px 0; }
+    .chip.active { color: var(--purple); border-color: var(--purple); background: #271b3d; }
+    .catalog-grid, .guide-grid, .saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 14px; }
+    .app-card {
+      display: grid; gap: 12px; width: 100%; height: 100%; padding: 16px;
+      text-align: start; border: 1px solid var(--line); border-radius: 12px;
+      background: #111725; cursor: pointer;
+      animation: card-enter .34s cubic-bezier(.16,1,.3,1) both;
+      transition: border-color .18s, box-shadow .18s, transform .18s;
+    }
+    @keyframes card-enter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .app-card:hover { border-color: var(--cyan); box-shadow: 0 0 20px #00e5ff20; transform: translateY(-3px); }
+    .card-title { font-weight: 750; font-size: 1.06rem; }
+    .card-meta { color: var(--muted); font-size: .85rem; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .badge { display: inline-block; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .78rem; }
+    .rating { font-weight: 700; }
+    .rating.excellent { color: var(--green); }
+    .rating.good { color: var(--cyan); }
+    .rating.average { color: var(--yellow); }
+    .rating.poor { color: var(--red); }
+    .meter { height: 8px; overflow: hidden; border-radius: 8px; background: #252d3e; }
+    .meter span {
+      display: block; height: 100%; border-radius: inherit;
+      background: linear-gradient(90deg, var(--purple), var(--cyan));
+      transition: width .55s cubic-bezier(.16,1,.3,1);
+    }
+    .card-score { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; }
+    .hint { padding: 10px; border-inline-start: 3px solid var(--purple); border-radius: 4px; background: #171b29; color: #c1ccdc; font-size: .88rem; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge.age { color: var(--yellow); border-color: #ffda6955; }
+    .badge.platform { color: #c5d4eb; background: #101725; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .compare-card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #0d1320; }
+    .compare-card h3 { font-size: 1.05rem; }
+    .compare-score { color: var(--cyan); font: 750 2rem/1.2 Consolas, monospace; }
+    .compare-configs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+    .config-card { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #0d1320; }
+    .config-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .compare-delta { margin: 14px 0 0; padding: 14px; border: 1px solid #00e5ff55; border-radius: 10px; background: #07303a55; text-align: center; }
+    .show-more { display: flex; justify-content: center; padding-top: 16px; }
+    .guide-card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #101624; }
+    .guide-card h3 { margin-bottom: 6px; color: var(--cyan); }
+    .guide-card p { margin-bottom: 0; color: var(--muted); }
+    .empty { grid-column: 1 / -1; padding: 30px; text-align: center; color: var(--muted); }
+    dialog {
+      width: min(920px, calc(100% - 24px)); max-height: min(90vh, 900px); padding: 0;
+      color: var(--text); border: 1px solid #00e5ff66; border-radius: 16px; background: #101522;
+      box-shadow: 0 24px 80px #000b;
+    }
+    dialog::backdrop { background: #03050bd9; }
+    dialog[open] { animation: dialog-enter .2s ease-out both; }
+    @keyframes dialog-enter {
+      from { opacity: 0; transform: translateY(8px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .dialog-content { padding: clamp(16px, 4vw, 28px); }
+    .dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .detail-box { padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #0b101b; }
+    .detail-box h3 { margin-bottom: 8px; font-size: 1rem; }
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .spec-table th, .spec-table td { padding: 8px; border-bottom: 1px solid var(--line); text-align: start; }
+    .spec-table th { color: var(--muted); font-size: .84rem; }
+    .app-footer { padding: 22px 4px; color: var(--muted); font-size: .84rem; text-align: center; }
+    @media (max-width: 700px) {
+      .app { padding: 10px; }
+      .catalog-tools, .compare-grid, .detail-grid { grid-template-columns: 1fr; }
+      .compare-configs, .config-fields { grid-template-columns: 1fr; }
+      .app-header, .panel { padding: 14px; }
+      .splash-stats { display: grid; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+
+    /* ===== v4: compact find + modern effects + assistant ===== */
+    .app { position: relative; z-index: 1; }
+    body::before {
+      content: ""; position: fixed; inset: -20%; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 14%, #00e5ff0d, transparent 30%),
+        radial-gradient(circle at 82% 72%, #b388ff0d, transparent 32%);
+      animation: ambient 30s ease-in-out infinite alternate; will-change: transform;
+    }
+    @keyframes ambient { to { transform: translate3d(4%, 3%, 0) scale(1.08); } }
+    @keyframes section-enter {
+      from { opacity: 0; transform: translateY(10px) scale(.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .btn:active, .tab:active, .chip:active { transform: scale(.97); }
+    .tab { position: relative; }
+    .tab::after {
+      content: ""; position: absolute; inset-inline: 16px; bottom: 3px; height: 2px; border-radius: 2px;
+      background: var(--cyan); transform: scaleX(0); transition: transform .28s cubic-bezier(.16,1,.3,1);
+    }
+    .tab.active::after { transform: scaleX(1); }
+    .meter span { position: relative; overflow: hidden; }
+    .meter span::after {
+      content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+      background: linear-gradient(100deg, transparent 30%, #ffffff3a 50%, transparent 70%);
+      animation: meter-shine 1.1s .45s 1 both;
+    }
+    @keyframes meter-shine { to { transform: translateX(100%); } }
+    @media (hover: hover) and (pointer: fine) {
+      .app-card { position: relative; overflow: hidden; }
+      .app-card::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
+        background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), #00e5ff1c, transparent 70%);
+      }
+      .app-card:hover::after { opacity: 1; }
+    }
+
+    /* compact "find" widgets: one slim row + floating results, so they never push the page down */
+    .find-compact { position: relative; padding: 0; margin: 0; border: 0; background: none; gap: 5px; }
+    .rig-row > .find-compact { flex: 1.5 1 250px; min-width: 210px; }
+    .find-compact .find-row { display: flex; gap: 6px; }
+    .find-compact .find-row input { flex: 1 1 auto; min-width: 0; direction: auto; }
+    .find-compact .find-row select { flex: 0 0 98px; width: 98px; padding-inline: 8px; }
+    .find-anchor { position: relative; height: 0; margin-top: -5px; }
+    .find-pop {
+      position: absolute; top: 8px; inset-inline: 0; z-index: 12; padding: 8px;
+      border: 1px solid #00e5ff66; border-radius: 12px; background: #101522; box-shadow: 0 16px 40px #000a;
+      animation: pop-in .16s ease-out both;
+    }
+    @keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    .find-pop .model-results { max-height: 200px; margin-top: 6px; gap: 5px; }
+    .find-pop .model-result { min-height: 40px; padding: 6px 10px; font-size: .88rem; }
+    .find-pop .model-status { margin: 0 0 4px; font-size: .78rem; }
+    .find-pop .model-filters { margin: 0 0 6px; gap: 6px; }
+    .find-pop .model-filters label { flex: 1 1 100px; font-size: .74rem; }
+    .find-pop .model-filters select { min-height: 34px; padding: 4px 8px; }
+    .phone-find .model-status { font-size: .78rem; }
+
+    /* mini assistant */
+    .rr-chat-fab {
+      position: fixed; inset-block-end: 16px; inset-inline-end: 16px; z-index: 15; width: 54px; height: 54px;
+      display: grid; place-items: center; border: 1px solid var(--cyan); border-radius: 16px;
+      background: #07303a; color: var(--cyan); font-size: 1.5rem; cursor: pointer;
+      box-shadow: 0 8px 28px #00e5ff25; transition: transform .2s, box-shadow .2s;
+    }
+    .rr-chat-fab:hover { transform: translateY(-2px); box-shadow: 0 10px 34px #00e5ff40; }
+    .rr-chat-fab::before {
+      content: ""; position: absolute; inset: -1px; border: 1px solid var(--cyan); border-radius: inherit;
+      pointer-events: none; animation: fab-ring 2.8s ease-out infinite;
+    }
+    @keyframes fab-ring { from { opacity: .55; transform: scale(1); } to { opacity: 0; transform: scale(1.4); } }
+    .rr-chat {
+      position: fixed; inset-block-end: 80px; inset-inline-end: 16px; z-index: 15;
+      width: min(390px, calc(100vw - 24px)); height: min(560px, calc(100dvh - 110px));
+      display: flex; flex-direction: column; overflow: hidden;
+      border: 1px solid #00e5ff66; border-radius: 16px; background: #101522; box-shadow: 0 24px 70px #000b;
+      transform-origin: bottom; animation: chat-in .24s cubic-bezier(.16,1,.3,1) both;
+    }
+    @keyframes chat-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+    .rr-chat-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: #0c111c; }
+    .rr-chat-head small { display: block; font-size: .76rem; }
+    .rr-x { min-height: 34px; padding: 2px 10px; }
+    .rr-log { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; overscroll-behavior: contain; }
+    .rr-msg { max-width: 94%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: #151b2a; font-size: .9rem; line-height: 1.65; animation: msg-in .26s cubic-bezier(.16,1,.3,1) both; }
+    .rr-user { margin-inline-start: auto; border-color: #00e5ff55; background: #07303a; }
+    @keyframes msg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .rr-sec { margin: 10px 0 4px; color: var(--cyan); font: 700 .74rem/1.5 Consolas, monospace; letter-spacing: .08em; }
+    .rr-list { margin: 0; padding-inline-start: 18px; color: #c9d5e8; }
+    .rr-tier { margin-top: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: #0c111c; }
+    .rr-tier-h { display: flex; justify-content: space-between; gap: 8px; }
+    .rr-price { color: var(--green); font: 750 .95rem Consolas, monospace; }
+    .rr-tier small, .rr-note { display: block; color: var(--muted); font-size: .76rem; line-height: 1.55; }
+    .rr-note { margin-top: 8px; }
+    .rr-part { font-size: .84rem; line-height: 1.5; }
+    .rr-actions, .rr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .rr-actions .btn, .rr-chip { min-height: 32px; padding: 3px 10px; font-size: .82rem; }
+    .rr-dots { display: inline-flex; gap: 4px; }
+    .rr-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); animation: dot 1s infinite ease-in-out; }
+    .rr-dots i:nth-child(2) { animation-delay: .15s; } .rr-dots i:nth-child(3) { animation-delay: .3s; }
+    @keyframes dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+    .rr-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--line); background: #0c111c; }
+    .rr-form input { flex: 1; min-width: 0; direction: auto; }
+    @media (max-width: 700px) { .rr-chat { inset-inline: 12px; width: auto; inset-block-end: 76px; } }
+    /* Neon line at the top of the screen, slightly narrower than the site */
+    .neon-bar { position: fixed; top: 0; left: 50%; z-index: 25; width: min(1280px, calc(100% - 56px)); height: 5px; transform: translateX(-50%);
+      overflow: hidden; pointer-events: none; border-radius: 0 0 6px 6px;
+      background: linear-gradient(90deg, transparent, #00e5ffa6 14%, #00e5ffa6 86%, transparent);
+      box-shadow: 0 0 18px #00e5ffb3, 0 4px 40px #00e5ff59, 0 8px 70px #b388ff2e; }
+    .neon-bar::before { content: ""; position: absolute; inset: 0; width: 42%;
+      background: linear-gradient(90deg, transparent, #00e5ff, #ffffff, #7df3ff, #b388ff, transparent);
+      animation: neon-run 4.5s cubic-bezier(.45,0,.55,1) infinite alternate; will-change: transform; }
+    @keyframes neon-run { from { transform: translateX(-100%); } to { transform: translateX(238%); } }
+    @media (max-width: 700px) { .neon-bar { width: calc(100% - 28px); } }
+  </style>
+</head>
+<body>
+  <div class="neon-bar" aria-hidden="true"></div>
+  <noscript><p style="position:fixed;z-index:30;inset:0;margin:0;padding:40px;background:#090b13;color:#edf4ff;text-align:center">الموقع يحتاج تفعيل JavaScript ليعمل.</p></noscript>
+  <section id="welcome" class="splash" aria-labelledby="welcome-title">
+    <div class="splash-card">
+      <div class="brand-mark" aria-hidden="true">RR</div>
+      <p class="eyebrow" style="margin:18px 0 0">RigReady</p>
+      <h1 id="welcome-title" data-ar="أهلاً بك في عالم الأداء" data-en="Welcome to the World of Performance">أهلاً بك في عالم الأداء</h1>
+      <p data-ar="اكتشف كيف يعمل جهازك مع ألعابك وبرامجك المفضلة، وقارن الأداء واحفظ إعداداتك للرجوع إليها في أي وقت."
+         data-en="Discover how your PC handles your favorite games and apps, compare performance, and save configurations for later.">
+        اكتشف كيف يعمل جهازك مع ألعابك وبرامجك المفضلة، وقارن الأداء واحفظ إعداداتك للرجوع إليها في أي وقت.
+      </p>
+      <div class="splash-stats" aria-label="مميزات الموقع">
+        <span data-ar="100 لعبة" data-en="100 games">100 لعبة</span>
+        <span data-ar="100 تطبيق" data-en="100 apps">100 تطبيق</span>
+        <span data-ar="30 معالجاً" data-en="30 CPUs">30 معالجاً</span>
+        <span data-ar="33 بطاقة رسومية" data-en="33 GPUs">33 بطاقة رسومية</span>
+      </div>
+      <div class="controls" style="justify-content:center">
+        <button id="enter-button" class="btn btn-primary" type="button" data-ar="ابدأ رحلتك" data-en="Explore performance">ابدأ رحلتك</button>
+        <button class="btn btn-purple" type="button" data-language-toggle>English</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="application" class="app" hidden>
+    <header class="app-header">
+      <div class="header-row">
+        <div>
+          <span class="eyebrow">RigReady · PERFORMANCE LAB</span>
+          <h1 data-ar="محلل توافق العتاد والأداء" data-en="Hardware Compatibility & Performance Analyzer">محلل توافق العتاد والأداء</h1>
+          <p data-ar="اضبط مواصفات جهازك لاستكشاف الأداء ومقارنة الألعاب وحفظ إعداداتك." data-en="Set your PC specs to explore performance, compare titles, and save configurations.">اضبط مواصفات جهازك لاستكشاف الأداء ومقارنة الألعاب وحفظ إعداداتك.</p>
+        </div>
+        <div class="controls">
+          <button class="btn btn-purple" type="button" data-language-toggle>English</button>
+          <button id="back-to-welcome" class="btn" type="button" data-ar="شاشة الترحيب" data-en="Welcome screen">شاشة الترحيب</button>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="أقسام الموقع">
+        <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="catalog" data-ar="الألعاب والبرامج" data-en="Games & Apps">الألعاب والبرامج</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="compare" data-ar="مقارنة الأداء" data-en="Performance comparison">مقارنة الأداء</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="guide" data-ar="دليل المبتدئين" data-en="Beginner guide">دليل المبتدئين</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="saved" data-ar="إعداداتي المحفوظة" data-en="Saved configs">إعداداتي المحفوظة</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="upgrade" data-ar="اقتراح الترقية" data-en="Upgrade advisor">اقتراح الترقية</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="more" data-ar="المزيد من الأدوات" data-en="More Tools">المزيد من الأدوات</button>
+      </nav>
+    </header>
+
+    <section class="panel rig-panel" aria-labelledby="rig-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="rig-title" style="font-size:1.15rem;margin-bottom:3px" data-ar="مواصفات جهازك" data-en="Your PC configuration">مواصفات جهازك</h2>
+          <span class="muted" data-ar="تتغير التقديرات تلقائياً مع كل تعديل." data-en="Estimates update whenever you change a setting.">تتغير التقديرات تلقائياً مع كل تعديل.</span>
+        </div>
+        <div class="controls"><button id="detect-rig" class="btn btn-primary" type="button" data-ar="كشف تلقائي" data-en="Auto-detect">كشف تلقائي</button><button id="reset-rig" class="btn" type="button" data-ar="إعادة الضبط" data-en="Reset">إعادة الضبط</button></div>
+      </div>
+      <div class="rig-row">
+        <div class="field"><label for="cpu" data-ar="المعالج" data-en="Processor">المعالج</label><select id="cpu"></select></div>
+        <div class="field"><label for="gpu" data-ar="كرت الشاشة" data-en="Graphics card">كرت الشاشة</label><select id="gpu"></select></div>
+        <div class="field"><label for="ram" data-ar="الذاكرة RAM" data-en="System RAM">الذاكرة RAM</label><select id="ram">
+          <option value="8">8 GB</option><option value="16" selected>16 GB</option><option value="32">32 GB</option><option value="64">64 GB</option>
+        </select></div>
+        <div class="field"><label for="resolution" data-ar="دقة العرض" data-en="Resolution">دقة العرض</label><select id="resolution">
+          <option value="1080p">1080p</option><option value="1440p">1440p</option><option value="4k">4K</option>
+        </select></div>
+      </div>
+      <p id="detect-msg" class="muted" style="margin:10px 0 0" hidden></p>
+    </section>
+
+    <section id="tab-catalog" class="tab-panel active" role="tabpanel">
+      <div class="panel">
+        <div class="section-heading">
+          <div><h2 data-ar="كتالوج الألعاب والبرامج" data-en="Games & software catalog">كتالوج الألعاب والبرامج</h2><p class="muted" data-ar="اضغط على أي بطاقة لفتح التحليل الكامل." data-en="Select a card to open its full analysis.">اضغط على أي بطاقة لفتح التحليل الكامل.</p></div>
+          <span id="results-count" class="badge"></span>
+        </div>
+        <div class="catalog-tools">
+          <div class="field"><label for="search" data-ar="ابحث بالاسم" data-en="Search by name">ابحث بالاسم</label><input id="search" type="search" placeholder="Cyberpunk, Blender..."></div>
+          <div class="field"><label for="category" data-ar="نوع المحتوى" data-en="Content type">نوع المحتوى</label><select id="category">
+            <option value="all" data-ar="الكل" data-en="All">الكل</option><option value="game" data-ar="ألعاب" data-en="Games">ألعاب</option><option value="software" data-ar="برامج" data-en="Software">برامج</option>
+          </select></div>
+          <div class="field"><label for="platform-filter" data-ar="منصات التوفر" data-en="Available on">منصات التوفر</label><select id="platform-filter">
+            <option value="all" data-ar="كل المنصات" data-en="All platforms">كل المنصات</option>
+            <option value="PC">PC</option><option value="Steam">Steam</option><option value="Epic">Epic Games</option>
+            <option value="PlayStation">PlayStation</option><option value="Xbox">Xbox</option><option value="Nintendo">Nintendo</option>
+            <option value="Windows">Windows</option><option value="macOS">macOS</option><option value="Linux">Linux</option>
+          </select></div>
+        </div>
+        <p id="catalog-estimate-note" class="estimate-note"></p>
+        <div id="catalog-grid" class="catalog-grid"></div>
+        <div id="catalog-more" class="show-more"></div>
+      </div>
+    </section>
+
+    <section id="tab-compare" class="tab-panel" role="tabpanel" hidden>
+      <div class="panel">
+        <h2 data-ar="قارن قطعتين على اللعبة أو البرنامج نفسه" data-en="Compare two rigs on the same game or app">قارن قطعتين على اللعبة أو البرنامج نفسه</h2>
+        <p class="muted" data-ar="اختر لعبة أو برنامجاً واحداً، ثم غيّر المعالج أو كرت الشاشة أو الذاكرة بين التجميعتين لمعرفة أثر كل ترقية." data-en="Choose one title, then change CPU, GPU, or RAM between two configurations to see the impact of each upgrade.">اختر لعبة أو برنامجاً واحداً، ثم غيّر المعالج أو كرت الشاشة أو الذاكرة بين التجميعتين لمعرفة أثر كل ترقية.</p>
+        <div class="field" style="max-width:620px">
+          <label for="compare-title" data-ar="اللعبة أو البرنامج الذي ستقارن عليه" data-en="Game or app to compare on">اللعبة أو البرنامج الذي ستقارن عليه</label>
+          <select id="compare-title"></select>
+        </div>
+        <div class="compare-configs">
+          <section class="config-card">
+            <div class="field"><label for="compare-name-a" data-ar="اسم التجميعة الأولى" data-en="First configuration name">اسم التجميعة الأولى</label><input id="compare-name-a" value="جهازي الحالي" maxlength="40"></div>
+            <div class="config-fields" style="margin-top:10px">
+              <div class="field"><label for="compare-cpu-a">CPU</label><select id="compare-cpu-a"></select></div>
+              <div class="field"><label for="compare-gpu-a">GPU</label><select id="compare-gpu-a"></select></div>
+              <div class="field"><label for="compare-ram-a">RAM</label><select id="compare-ram-a"><option value="8">8 GB</option><option value="16">16 GB</option><option value="32">32 GB</option><option value="64">64 GB</option></select></div>
+              <div class="field"><label for="compare-res-a" data-ar="الدقة" data-en="Resolution">الدقة</label><select id="compare-res-a"><option value="1080p">1080p</option><option value="1440p">1440p</option><option value="4k">4K</option></select></div>
+            </div>
+          </section>
+          <section class="config-card">
+            <div class="field"><label for="compare-name-b" data-ar="اسم التجميعة الثانية" data-en="Second configuration name">اسم التجميعة الثانية</label><input id="compare-name-b" value="بعد الترقية" maxlength="40"></div>
+            <div class="config-fields" style="margin-top:10px">
+              <div class="field"><label for="compare-cpu-b">CPU</label><select id="compare-cpu-b"></select></div>
+              <div class="field"><label for="compare-gpu-b">GPU</label><select id="compare-gpu-b"></select></div>
+              <div class="field"><label for="compare-ram-b">RAM</label><select id="compare-ram-b"><option value="8">8 GB</option><option value="16">16 GB</option><option value="32">32 GB</option><option value="64">64 GB</option></select></div>
+              <div class="field"><label for="compare-res-b" data-ar="الدقة" data-en="Resolution">الدقة</label><select id="compare-res-b"><option value="1080p">1080p</option><option value="1440p">1440p</option><option value="4k">4K</option></select></div>
+            </div>
+          </section>
+        </div>
+        <div id="comparison-results" class="compare-grid"></div>
+        <div id="comparison-delta" class="compare-delta"></div>
+      </div>
+    </section>
+
+    <section id="tab-guide" class="tab-panel" role="tabpanel" hidden>
+      <div class="panel">
+        <h2 data-ar="دليلك المبسّط للبدء" data-en="A simple beginner's guide">دليلك المبسّط للبدء</h2>
+        <p class="muted" data-ar="مصطلحات أساسية وخطوات عملية لفهم نتائج التحليل." data-en="A few essential terms and practical steps to understand your results.">مصطلحات أساسية وخطوات عملية لفهم نتائج التحليل.</p>
+        <div id="guide-grid" class="guide-grid"></div>
+        <h2 style="margin-top:28px" data-ar="كيف نحسب التقييم؟" data-en="How is the score calculated?">كيف نحسب التقييم؟</h2>
+        <p class="muted" data-ar="الأرقام ليست عشوائية؛ هذه هي المعادلة خطوة بخطوة، ثم مثال حيّ على جهازك الحالي." data-en="The numbers are not random; here is the formula step by step, followed by a live example on your current rig.">الأرقام ليست عشوائية؛ هذه هي المعادلة خطوة بخطوة، ثم مثال حيّ على جهازك الحالي.</p>
+        <div class="guide-grid">
+          <article class="guide-card"><h3 data-ar="1) نسبة كل قطعة" data-en="1) Ratio per component">1) نسبة كل قطعة</h3><p data-ar="نقسم قوة قطعتك على ما يحتاجه اللعبة أو البرنامج. مثال: معالج بقوة 70 ÷ متطلب 50 = 140%. نفعل ذلك للمعالج وكرت الشاشة وVRAM والرامات." data-en="We divide your part's strength by what the title needs. Example: CPU 70 ÷ requirement 50 = 140%. We do this for CPU, GPU, VRAM and RAM.">نقسم قوة قطعتك على ما يحتاجه اللعبة أو البرنامج. مثال: معالج بقوة 70 ÷ متطلب 50 = 140%. نفعل ذلك للمعالج وكرت الشاشة وVRAM والرامات.</p></article>
+          <article class="guide-card"><h3 data-ar="2) تأثير دقة العرض" data-en="2) Effect of resolution">2) تأثير دقة العرض</h3><p data-ar="في الألعاب يزيد حِمل كرت الشاشة مع الدقة: ×1 عند 1080p و×1.3 عند 1440p و×1.75 عند 4K، وتزيد حاجة VRAM ×1.4 عند 4K." data-en="In games, GPU load grows with resolution: ×1 at 1080p, ×1.3 at 1440p, ×1.75 at 4K, and VRAM need ×1.4 at 4K.">في الألعاب يزيد حِمل كرت الشاشة مع الدقة: ×1 عند 1080p و×1.3 عند 1440p و×1.75 عند 4K، وتزيد حاجة VRAM ×1.4 عند 4K.</p></article>
+          <article class="guide-card"><h3 data-ar="3) الدرجة النهائية" data-en="3) Final score">3) الدرجة النهائية</h3><p data-ar="الدرجة = 55% من أضعف نسبة + 45% من متوسط النسب الأربع، وتُقيَّد بين 8% و100%. هكذا يعاقب التقييم أي قطعة ضعيفة (عنق الزجاجة) ولا يتجاهلها." data-en="Score = 55% of the weakest ratio + 45% of the average of the four ratios, clamped between 8% and 100%. This way a weak part (the bottleneck) is penalized, not ignored.">الدرجة = 55% من أضعف نسبة + 45% من متوسط النسب الأربع، وتُقيَّد بين 8% و100%. هكذا يعاقب التقييم أي قطعة ضعيفة (عنق الزجاجة) ولا يتجاهلها.</p></article>
+          <article class="guide-card"><h3 data-ar="4) التصنيف" data-en="4) Rating">4) التصنيف</h3><p data-ar="88% فأكثر ممتاز، 68% فأكثر جيد، 45% فأكثر متوسط، وأقل من ذلك ضعيف." data-en="88%+ is excellent, 68%+ is good, 45%+ is average, and below that is poor.">88% فأكثر ممتاز، 68% فأكثر جيد، 45% فأكثر متوسط، وأقل من ذلك ضعيف.</p></article>
+          <article class="guide-card"><h3 data-ar="5) الإطارات (FPS)" data-en="5) Frames (FPS)">5) الإطارات (FPS)</h3><p data-ar="للألعاب: FPS المرجعي × أضعف نسبة بين المعالج (×1.12) وكرت الشاشة، وإذا كانت VRAM أقل من 60% من المطلوب يُخفَّض أداء الكرت 30%. الحد الأدنى 12." data-en="For games: reference FPS × the weakest of CPU (×1.12) and GPU ratios; if VRAM is under 60% of what is needed, GPU performance is cut by 30%. Minimum 12.">للألعاب: FPS المرجعي × أضعف نسبة بين المعالج (×1.12) وكرت الشاشة، وإذا كانت VRAM أقل من 60% من المطلوب يُخفَّض أداء الكرت 30%. الحد الأدنى 12.</p></article>
+          <article class="guide-card"><h3 data-ar="6) من أين الأرقام؟" data-en="6) Where do the numbers come from?">6) من أين الأرقام؟</h3><p data-ar="درجات المعالجات والكروت مقاييس نسبية تقريبية من 0 إلى 100 (الأقوى = 100)، ومتطلبات كل عنوان وFPS المرجعي قيم تقديرية داخل المشروع. النتيجة مقارنة تقريبية وليست قياساً مباشراً، ويمكن ربطها لاحقاً بنتائج benchmarks حقيقية." data-en="CPU and GPU scores are approximate relative values from 0 to 100 (strongest = 100), and each title's requirements and reference FPS are estimates built into the project. The result is a rough comparison, not a live benchmark, and could later be linked to real benchmark data.">درجات المعالجات والكروت مقاييس نسبية تقريبية من 0 إلى 100 (الأقوى = 100)، ومتطلبات كل عنوان وFPS المرجعي قيم تقديرية داخل المشروع. النتيجة مقارنة تقريبية وليست قياساً مباشراً، ويمكن ربطها لاحقاً بنتائج benchmarks حقيقية.</p></article>
+        </div>
+        <div class="field" style="max-width:620px;margin-top:18px"><label for="explain-title" data-ar="جرّب المعادلة على" data-en="Try the formula on">جرّب المعادلة على</label><select id="explain-title"></select></div>
+        <div id="explain-box" class="detail-box" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <section id="tab-saved" class="tab-panel" role="tabpanel" hidden>
+      <div class="panel">
+        <h2 data-ar="احفظ إعداد أداء للرجوع إليه" data-en="Save a performance configuration">احفظ إعداد أداء للرجوع إليه</h2>
+        <p class="muted" data-ar="سيُحفظ اسم الإعداد واللعبة ومواصفات جهازك على هذا المتصفح فقط." data-en="The profile name, selected title, and PC specs are saved in this browser only.">سيُحفظ اسم الإعداد واللعبة ومواصفات جهازك على هذا المتصفح فقط.</p>
+        <div class="rig-row" style="margin-bottom:16px">
+          <div class="field"><label for="profile-name" data-ar="اسم الإعداد" data-en="Configuration name">اسم الإعداد</label><input id="profile-name" type="text" maxlength="60" placeholder="مثال: جهازي للألعاب 1440p"></div>
+          <div class="field"><label for="save-title" data-ar="اللعبة أو البرنامج" data-en="Game or app">اللعبة أو البرنامج</label><select id="save-title"></select></div>
+          <button id="save-profile" class="btn btn-primary" type="button" style="align-self:end" data-ar="حفظ الإعداد الحالي" data-en="Save current setup">حفظ الإعداد الحالي</button>
+        </div>
+        <div id="saved-list" class="saved-grid"></div>
+      </div>
+    </section>
+    <section id="tab-upgrade" class="tab-panel" role="tabpanel" hidden>
+      <div class="panel">
+        <h2 data-ar="اقتراح الترقية بميزانية" data-en="Budget upgrade advisor">اقتراح الترقية بميزانية</h2>
+        <p class="muted" data-ar="اختر لعبة أو برنامجاً واكتب ميزانيتك، وسيختار الموقع أفضل مجموعة قطع (معالج وكرت ورامات) تحقق أعلى أداء ضمن الميزانية بناءً على مواصفات جهازك الحالية." data-en="Pick a game or app and enter your budget; the site finds the best combination of CPU, GPU and RAM that maximizes performance within it, based on your current specs.">اختر لعبة أو برنامجاً واكتب ميزانيتك، وسيختار الموقع أفضل مجموعة قطع (معالج وكرت ورامات) تحقق أعلى أداء ضمن الميزانية بناءً على مواصفات جهازك الحالية.</p>
+        <div class="rig-row" style="margin-bottom:16px">
+          <div class="field"><label for="upgrade-title" data-ar="اللعبة أو البرنامج" data-en="Game or app">اللعبة أو البرنامج</label><select id="upgrade-title"></select></div>
+          <div class="field"><label for="upgrade-budget" data-ar="الميزانية (دولار)" data-en="Budget (USD)">الميزانية (دولار)</label><input id="upgrade-budget" type="number" min="0" step="10" value="300"></div>
+        </div>
+        <div id="upgrade-results" class="compare-grid"></div>
+        <div id="upgrade-summary" class="compare-delta"></div>
+        <div id="upgrade-changes"></div>
+        <p class="muted" style="margin:14px 0 0;font-size:.84rem" data-ar="الأسعار تقريبية بالدولار وتتغير حسب السوق، ولا يتم فحص توافق السوكيت أو الباور سبلاي أو إعادة بيع القطع القديمة؛ تحقّق قبل الشراء." data-en="Prices are approximate USD estimates and vary by market. Socket/PSU compatibility and resale of old parts are not checked; verify before buying.">الأسعار تقريبية بالدولار وتتغير حسب السوق، ولا يتم فحص توافق السوكيت أو الباور سبلاي أو إعادة بيع القطع القديمة؛ تحقّق قبل الشراء.</p>
+      </div>
+    </section>
+
+    <section id="tab-more" class="tab-panel" role="tabpanel" hidden>
+      <div class="panel">
+        <div class="section-heading">
+          <div><h2 data-ar="المزيد من الأدوات" data-en="More Tools">المزيد من الأدوات</h2><p class="muted" data-ar="أدوات إضافية خارج الكمبيوتر، بدايةً بالهواتف." data-en="Extra tools beyond the PC, starting with phones.">أدوات إضافية خارج الكمبيوتر، بدايةً بالهواتف.</p></div>
+          <span id="android-count" class="badge"></span>
+        </div>
+        <div class="chips"><button class="chip active" type="button" data-more-section="phones" data-ar="الهواتف" data-en="Phones">الهواتف</button><button class="chip" type="button" data-more-section="psu" data-ar="حاسبة الباور سبلاي" data-en="PSU calculator">حاسبة الباور سبلاي</button></div>
+        <div id="more-phones">
+        <div class="chips" id="phone-os-chips"><button class="chip active" type="button" data-phone-os="android">Android</button><button class="chip" type="button" data-phone-os="ios">iOS</button></div>
+        <div id="phone-android">
+        <h3 style="margin-bottom:4px">Android</h3>
+        <p class="muted" data-ar="أقل إصدار أندرويد ورامات لتشغيل اللعبة أو التطبيق، مع الإصدار والرامات الأفضل للتجربة السلسة." data-en="Minimum Android version and RAM to run each game or app, plus the best version and RAM for a smooth experience.">أقل إصدار أندرويد ورامات لتشغيل اللعبة أو التطبيق، مع الإصدار والرامات الأفضل للتجربة السلسة.</p>
+        <div class="catalog-tools">
+          <div class="field"><label for="android-search" data-ar="ابحث بالاسم" data-en="Search by name">ابحث بالاسم</label><input id="android-search" type="search"></div>
+          <div class="field"><label for="android-type" data-ar="نوع المحتوى" data-en="Content type">نوع المحتوى</label><select id="android-type">
+            <option value="all" data-ar="الكل" data-en="All">الكل</option><option value="game" data-ar="ألعاب" data-en="Games">ألعاب</option><option value="app" data-ar="تطبيقات" data-en="Apps">تطبيقات</option>
+          </select></div>
+          <div class="field"><label for="android-ver" data-ar="إصدار Android عندك" data-en="Your Android version">إصدار Android عندك</label><select id="android-ver"><option value="" data-ar="غير محدد" data-en="Not set">غير محدد</option><option value="5">Android 5</option><option value="6">Android 6</option><option value="7">Android 7</option><option value="8">Android 8</option><option value="9">Android 9</option><option value="10">Android 10</option><option value="11">Android 11</option><option value="12">Android 12</option><option value="13">Android 13</option><option value="14">Android 14</option><option value="15">Android 15</option><option value="16">Android 16</option></select></div>
+          <div class="field"><label for="android-myram" data-ar="رامات هاتفك" data-en="Your phone RAM">رامات هاتفك</label><select id="android-myram"><option value="" data-ar="غير محدد" data-en="Not set">غير محدد</option><option value="1">1 GB</option><option value="2">2 GB</option><option value="3">3 GB</option><option value="4">4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select></div>
+        </div>
+        <div id="android-grid" class="catalog-grid"></div>
+        <div id="android-more" class="show-more"></div>
+        <p class="muted" style="margin:14px 0 0;font-size:.84rem" data-ar="المتطلبات تقريبية وقد تختلف حسب الجهاز والتحديث؛ تحقّق من صفحة التطبيق في Google Play." data-en="Requirements are approximate and may vary by device and update; check the Google Play listing.">المتطلبات تقريبية وقد تختلف حسب الجهاز والتحديث؛ تحقّق من صفحة التطبيق في Google Play.</p>
+        </div>
+        <div id="phone-ios" hidden>
+          <div class="section-heading"><h3 style="margin-bottom:4px">iOS</h3><span id="ios-count" class="badge"></span></div>
+          <p class="muted" data-ar="أقل إصدار iOS ورامات لتشغيل اللعبة أو التطبيق على الآيفون، مع الإصدار والرامات الأفضل للتجربة السلسة." data-en="Minimum iOS version and RAM to run each game or app on iPhone, plus the best version and RAM for a smooth experience.">أقل إصدار iOS ورامات لتشغيل اللعبة أو التطبيق على الآيفون، مع الإصدار والرامات الأفضل للتجربة السلسة.</p>
+          <div class="catalog-tools">
+            <div class="field"><label for="ios-search" data-ar="ابحث بالاسم" data-en="Search by name">ابحث بالاسم</label><input id="ios-search" type="search"></div>
+            <div class="field"><label for="ios-type" data-ar="نوع المحتوى" data-en="Content type">نوع المحتوى</label><select id="ios-type">
+              <option value="all" data-ar="الكل" data-en="All">الكل</option><option value="game" data-ar="ألعاب" data-en="Games">ألعاب</option><option value="app" data-ar="تطبيقات" data-en="Apps">تطبيقات</option>
+            </select></div>
+            <div class="field"><label for="ios-ver" data-ar="إصدار iOS عندك" data-en="Your iOS version">إصدار iOS عندك</label><select id="ios-ver"><option value="" data-ar="غير محدد" data-en="Not set">غير محدد</option><option value="12">iOS 12</option><option value="13">iOS 13</option><option value="14">iOS 14</option><option value="15">iOS 15</option><option value="16">iOS 16</option><option value="17">iOS 17</option><option value="18">iOS 18</option><option value="19">iOS 19</option><option value="20">iOS 20</option><option value="21">iOS 21</option><option value="22">iOS 22</option><option value="23">iOS 23</option><option value="24">iOS 24</option><option value="25">iOS 25</option><option value="26">iOS 26</option></select></div>
+            <div class="field"><label for="ios-myram" data-ar="رامات هاتفك" data-en="Your phone RAM">رامات هاتفك</label><select id="ios-myram"><option value="" data-ar="غير محدد" data-en="Not set">غير محدد</option><option value="2">2 GB</option><option value="3">3 GB</option><option value="4">4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option></select></div>
+          </div>
+          <div id="ios-grid" class="catalog-grid"></div>
+          <div id="ios-more" class="show-more"></div>
+          <p class="muted" style="margin:14px 0 0;font-size:.84rem" data-ar="المتطلبات تقريبية وقد تختلف حسب الجهاز والتحديث؛ تحقّق من صفحة التطبيق في App Store. رامات الآيفون تعتمد على الموديل ولا يمكن ترقيتها." data-en="Requirements are approximate and may vary by device and update; check the App Store listing. iPhone RAM depends on the model and cannot be upgraded.">المتطلبات تقريبية وقد تختلف حسب الجهاز والتحديث؛ تحقّق من صفحة التطبيق في App Store. رامات الآيفون تعتمد على الموديل ولا يمكن ترقيتها.</p>
+        </div>
+        </div>
+        <div id="more-psu" hidden>
+          <h3 style="margin-bottom:4px" data-ar="حاسبة الباور سبلاي (PSU)" data-en="Power supply (PSU) calculator">حاسبة الباور سبلاي (PSU)</h3>
+          <p class="muted" data-ar="تحسب الواط المقدّر لجهازك من المعالج وكرت الشاشة والرامات المختارة في لوحة مواصفات جهازك بالأعلى، وتقترح حجم الباور المناسب مع هامش أمان." data-en="Estimates your PC's wattage from the CPU, GPU and RAM selected in the PC configuration panel above, and suggests a suitable PSU size with a safety margin.">تحسب الواط المقدّر لجهازك من المعالج وكرت الشاشة والرامات المختارة في لوحة مواصفات جهازك بالأعلى، وتقترح حجم الباور المناسب مع هامش أمان.</p>
+          <div class="rig-row" style="margin-bottom:16px">
+            <div class="field"><label for="psu-drives" data-ar="عدد وحدات التخزين" data-en="Storage drives">عدد وحدات التخزين</label><select id="psu-drives"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></div>
+            <div class="field"><label for="psu-margin" data-ar="هامش الأمان" data-en="Safety margin">هامش الأمان</label><select id="psu-margin"><option value="20">20%</option><option value="30" selected>30%</option><option value="40">40%</option></select></div>
+            <div class="field"><label for="psu-owned" data-ar="الباور الحالي عندك (اختياري)" data-en="Your current PSU (optional)"> الباور الحالي عندك (اختياري)</label><select id="psu-owned"><option value="" data-ar="لا أعرف / غير محدد" data-en="Unknown / not set">لا أعرف / غير محدد</option><option value="350">350W</option><option value="450">450W</option><option value="500">500W</option><option value="550">550W</option><option value="600">600W</option><option value="650">650W</option><option value="700">700W</option><option value="750">750W</option><option value="850">850W</option><option value="1000">1000W</option><option value="1200">1200W</option></select></div>
+          </div>
+          <div id="psu-results" class="compare-grid"></div>
+          <p class="muted" style="margin:14px 0 0;font-size:.84rem" data-ar="الأرقام تقديرية: أقصى استهلاك معلن لكل قطعة (TDP/TBP/PL2) وليست قياساً فعلياً، وقد تحدث قفزات لحظية أعلى منها. اختر باور بشهادة 80 PLUS من علامة موثوقة." data-en="Figures are estimates: the maximum advertised power of each part (TDP/TBP/PL2), not measurements, and brief spikes can exceed them. Choose an 80 PLUS certified unit from a reputable brand.">الأرقام تقديرية: أقصى استهلاك معلن لكل قطعة (TDP/TBP/PL2) وليست قياساً فعلياً، وقد تحدث قفزات لحظية أعلى منها. اختر باور بشهادة 80 PLUS من علامة موثوقة.</p>
+        </div>
+      </div>
+    </section>
+    <footer class="app-footer" data-ar="تقديرات الأداء والمتطلبات إرشادية وليست قياساً فعلياً. قد تختلف المنصات والتصنيفات العمرية حسب الإصدار والمنطقة؛ تحقّق من المتجر الرسمي."
+      data-en="Performance and requirements are estimates, not live benchmarks. Platforms and age ratings may vary by edition and region; verify with the official store.">
+      تقديرات الأداء والمتطلبات إرشادية وليست قياساً فعلياً. قد تختلف المنصات والتصنيفات العمرية حسب الإصدار والمنطقة؛ تحقّق من المتجر الرسمي.
+    </footer>
+    <button id="rr-chat-fab" class="rr-chat-fab" type="button" aria-expanded="false" aria-controls="rr-chat"><span aria-hidden="true">💬</span></button>
+    <section id="rr-chat" class="rr-chat" role="dialog" aria-modal="false" hidden>
+      <header class="rr-chat-head">
+        <div><strong data-ar="مساعد RigReady" data-en="RigReady Assistant">مساعد RigReady</strong><small class="muted" data-ar="اسأل عن أي لعبة: المتطلبات + أرخص جهاز" data-en="Ask about any game: specs + cheapest rig">اسأل عن أي لعبة: المتطلبات + أرخص جهاز</small></div>
+        <button id="rr-close" class="btn rr-x" type="button">✕</button>
+      </header>
+      <div id="rr-log" class="rr-log" role="log" aria-live="polite"></div>
+      <form id="rr-form" class="rr-form" autocomplete="off"><input id="rr-input" type="text" maxlength="120"><button class="btn btn-primary" type="submit" data-ar="إرسال" data-en="Send">إرسال</button></form>
+    </section>
+  </main>
+
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-content" id="detail-content"></div>
+  </dialog>
+
+  <script>
+(function(){var g=Storage.prototype.getItem,t=Storage.prototype.setItem;Storage.prototype.getItem=function(){try{return g.apply(this,arguments)}catch(e){return null}};Storage.prototype.setItem=function(){try{t.apply(this,arguments)}catch(e){}};})();
+
+    "use strict";
+    const APPS = [
+      ["cyberpunk-2077","Cyberpunk 2077: Phantom Liberty","لعبة","game",2023,88,68,65,16,8],
+      ["gta-v","Grand Theft Auto V (GTA V)","لعبة","game",2015,145,42,33,16,4],
+      ["valorant","Valorant","لعبة","game",2020,290,52,28,8,4],
+      ["elden-ring","Elden Ring: Shadow of the Erdtree","لعبة","game",2024,60,56,54,16,8],
+      ["rdr2","Red Dead Redemption 2","لعبة","game",2019,94,54,56,16,8],
+      ["fc-24","EA Sports FC 24","لعبة","game",2023,132,54,47,16,6],
+      ["minecraft","Minecraft (Java + Shaders)","لعبة","game",2011,165,60,46,16,6],
+      ["cs2","Counter-Strike 2 (CS2)","لعبة","game",2023,235,70,52,16,6],
+      ["apex-legends","Apex Legends","لعبة","game",2019,170,55,45,16,6],
+      ["god-of-war","God of War (PC)","لعبة","game",2022,102,56,54,16,8],
+      ["fortnite","Fortnite (UE5 Nanite & Lumen)","لعبة","game",2017,135,65,60,16,8],
+      ["alan-wake-2","Alan Wake 2","لعبة","game",2023,68,72,76,16,12],
+      ["baldurs-gate-3","Baldur's Gate 3","لعبة","game",2023,98,60,56,16,8],
+      ["hogwarts-legacy","Hogwarts Legacy","لعبة","game",2023,86,64,60,32,8],
+      ["witcher-3","The Witcher 3: Wild Hunt (Next-Gen)","لعبة","game",2022,92,64,62,16,8],
+      ["warzone","Call of Duty: Warzone","لعبة","game",2023,124,68,60,16,8],
+      ["overwatch-2","Overwatch 2","لعبة","game",2022,195,50,40,8,4],
+      ["lol","League of Legends","لعبة","game",2009,260,38,20,8,2],
+      ["dota-2","Dota 2","لعبة","game",2013,185,52,32,16,4],
+      ["forza-horizon-5","Forza Horizon 5","لعبة","game",2021,112,58,56,16,8],
+      ["starfield","Starfield","لعبة","game",2023,76,72,70,16,10],
+      ["horizon-fw","Horizon Forbidden West","لعبة","game",2024,88,64,64,16,8],
+      ["re4-remake","Resident Evil 4 Remake","لعبة","game",2023,108,56,54,16,8],
+      ["spiderman-remastered","Marvel's Spider-Man Remastered","لعبة","game",2022,105,60,56,16,8],
+      ["rocket-league","Rocket League","لعبة","game",2015,240,42,30,8,4],
+      ["pubg","PUBG: Battlegrounds","لعبة","game",2017,140,60,50,16,6],
+      ["r6-siege","Tom Clancy's Rainbow Six Siege","لعبة","game",2015,210,52,42,16,6],
+      ["msfs","Microsoft Flight Simulator","لعبة","game",2020,64,82,76,32,12],
+      ["blender","Blender 4.x (Cycles 3D Rendering)","برنامج","software",2024,85,80,78,32,12],
+      ["android-studio","Android Studio (Emulator & Gradle)","برنامج","software",2024,92,78,25,32,4],
+      ["autocad","Autodesk AutoCAD 2025","برنامج","software",2024,96,76,46,16,6],
+      ["premiere-pro","Adobe Premiere Pro (4K Editing)","برنامج","software",2024,88,84,70,32,10],
+      ["unreal-engine-5","Unreal Engine 5.4 (Editor & Lumen)","برنامج","software",2024,76,88,82,64,12],
+      ["vscode","VS Code (Large Monorepo + Docker)","برنامج","software",2024,100,58,12,16,2],
+      ["davinci-resolve","DaVinci Resolve Studio (4K Color & Fusion)","برنامج","software",2024,90,78,82,32,12],
+      ["after-effects","Adobe After Effects (Motion Graphics)","برنامج","software",2024,82,86,60,64,8]
+    ].map(([id,name,typeAr,type,year,fps,cpu,gpu,ram,vram]) => ({id,name,typeAr,type,year,fps,cpu,gpu,ram,vram}));
+
+    const ORIGINAL_GAME_META = {
+      "cyberpunk-2077":[18,["PC","Steam","Epic","PlayStation","Xbox"]],
+      "gta-v":[18,["PC","Steam","Epic","PlayStation","Xbox"]],
+      "valorant":[16,["PC","PlayStation","Xbox"]],
+      "elden-ring":[16,["PC","Steam","PlayStation","Xbox"]],
+      "rdr2":[18,["PC","Steam","Epic","PlayStation","Xbox"]],
+      "fc-24":[3,["PC","Steam","Epic","PlayStation","Xbox","Nintendo"]],
+      "minecraft":[7,["PC","PlayStation","Xbox","Nintendo"]],
+      "cs2":[18,["PC","Steam"]],
+      "apex-legends":[16,["PC","Steam","PlayStation","Xbox","Nintendo"]],
+      "god-of-war":[18,["PC","Steam","Epic","PlayStation"]],
+      "fortnite":[12,["PC","Epic","PlayStation","Xbox","Nintendo"]],
+      "alan-wake-2":[18,["PC","Epic","PlayStation","Xbox"]],
+      "baldurs-gate-3":[18,["PC","Steam","PlayStation","Xbox"]],
+      "hogwarts-legacy":[12,["PC","Steam","Epic","PlayStation","Xbox","Nintendo"]],
+      "witcher-3":[18,["PC","Steam","Epic","PlayStation","Xbox","Nintendo"]],
+      "warzone":[18,["PC","Steam","PlayStation","Xbox"]],
+      "overwatch-2":[12,["PC","Steam","PlayStation","Xbox","Nintendo"]],
+      "lol":[12,["PC"]],
+      "dota-2":[12,["PC","Steam"]],
+      "forza-horizon-5":[3,["PC","Steam","Xbox"]],
+      "starfield":[18,["PC","Steam","Xbox"]],
+      "horizon-fw":[16,["PC","Steam","Epic","PlayStation"]],
+      "re4-remake":[18,["PC","Steam","PlayStation","Xbox"]],
+      "spiderman-remastered":[16,["PC","Steam","Epic","PlayStation"]],
+      "rocket-league":[3,["PC","Epic","PlayStation","Xbox","Nintendo"]],
+      "pubg":[16,["PC","Steam","PlayStation","Xbox"]],
+      "r6-siege":[18,["PC","Steam","Epic","PlayStation","Xbox"]],
+      "msfs":[3,["PC","Steam","Xbox"]]
+    };
+    const ORIGINAL_SOFTWARE_PLATFORMS = {
+      "blender":["Windows","macOS","Linux"],
+      "android-studio":["Windows","macOS","Linux"],
+      "autocad":["Windows","macOS"],
+      "premiere-pro":["Windows","macOS"],
+      "unreal-engine-5":["Windows","macOS","Linux"],
+      "vscode":["Windows","macOS","Linux"],
+      "davinci-resolve":["Windows","macOS","Linux"],
+      "after-effects":["Windows","macOS"]
+    };
+    APPS.forEach(app => {
+      if (app.type === "game") {
+        const [age, platforms] = ORIGINAL_GAME_META[app.id] || [12,["PC","Steam"]];
+        app.age = age;
+        app.platforms = platforms;
+      } else {
+        app.age = null;
+        app.platforms = ORIGINAL_SOFTWARE_PLATFORMS[app.id] || ["Windows"];
+      }
+    });
+
+    const EXTRA_GAME_DATA = `
+Assassin's Creed Shadows;2025;18;PC,Steam,PlayStation,Xbox
+Black Myth: Wukong;2024;16;PC,Steam,PlayStation,Xbox
+Call of Duty: Black Ops 6;2024;18;PC,Steam,PlayStation,Xbox
+Call of Duty: Modern Warfare III;2023;18;PC,Steam,PlayStation,Xbox
+Death Stranding Director's Cut;2022;18;PC,Steam,Epic,PlayStation
+Detroit: Become Human;2018;16;PC,Steam,Epic,PlayStation
+Devil May Cry 5;2019;18;PC,Steam,PlayStation,Xbox
+DOOM Eternal;2020;18;PC,Steam,Epic,PlayStation,Xbox,Nintendo
+DOOM: The Dark Ages;2025;18;PC,Steam,PlayStation,Xbox
+Dragon's Dogma 2;2024;18;PC,Steam,PlayStation,Xbox
+Final Fantasy VII Remake Intergrade;2021;16;PC,Steam,Epic,PlayStation
+Final Fantasy XVI;2024;16;PC,Steam,PlayStation
+Ghost of Tsushima Director's Cut;2024;18;PC,Steam,PlayStation
+Grand Theft Auto IV;2008;18;PC,Steam
+HELLDIVERS 2;2024;18;PC,Steam,PlayStation
+HITMAN World of Assassination;2023;18;PC,Steam,Epic,PlayStation,Xbox
+Horizon Zero Dawn Remastered;2024;16;PC,Steam,PlayStation
+Indiana Jones and the Great Circle;2024;16;PC,Steam,Xbox
+It Takes Two;2021;12;PC,Steam,Epic,PlayStation,Xbox
+Kingdom Come: Deliverance II;2025;18;PC,Steam,PlayStation,Xbox
+Lies of P;2023;16;PC,Steam,PlayStation,Xbox
+Like a Dragon: Infinite Wealth;2024;18;PC,Steam,PlayStation,Xbox
+Lords of the Fallen;2023;18;PC,Steam,Epic,PlayStation,Xbox
+Mafia: Definitive Edition;2020;18;PC,Steam,Epic,PlayStation,Xbox
+Marvel's Guardians of the Galaxy;2021;16;PC,Steam,Epic,PlayStation,Xbox
+Metro Exodus Enhanced Edition;2021;18;PC,Steam,Epic,PlayStation,Xbox
+Monster Hunter Wilds;2025;16;PC,Steam,PlayStation,Xbox
+Mortal Kombat 1;2023;18;PC,Steam,PlayStation,Xbox
+Need for Speed Unbound;2022;12;PC,Steam,Epic,PlayStation,Xbox
+No Man's Sky;2016;7;PC,Steam,Epic,PlayStation,Xbox,Nintendo
+Palworld;2024;12;PC,Steam,Xbox
+Path of Exile 2;2024;16;PC,Steam,PlayStation,Xbox
+Persona 3 Reload;2024;16;PC,Steam,Xbox,PlayStation
+Red Dead Redemption;2024;18;PC,Steam,PlayStation,Xbox,Nintendo
+S.T.A.L.K.E.R. 2: Heart of Chornobyl;2024;18;PC,Steam,Xbox
+Sekiro: Shadows Die Twice;2019;18;PC,Steam,PlayStation,Xbox
+Silent Hill 2;2024;18;PC,Steam,PlayStation
+Spelunky 2;2020;7;PC,Steam,PlayStation,Nintendo
+Street Fighter 6;2023;12;PC,Steam,PlayStation,Xbox
+TEKKEN 8;2024;16;PC,Steam,PlayStation,Xbox
+The Last of Us Part I;2023;18;PC,Steam,Epic,PlayStation
+Tomb Raider;2013;18;PC,Steam,Epic,PlayStation,Xbox
+Total War: WARHAMMER III;2022;16;PC,Steam
+Uncharted: Legacy of Thieves Collection;2022;16;PC,Steam,Epic,PlayStation
+Warhammer 40,000: Space Marine 2;2024;18;PC,Steam,PlayStation,Xbox
+World of Warcraft;2004;12;PC
+FINAL FANTASY XIV Online;2013;16;PC,Steam,PlayStation,Xbox
+Guild Wars 2;2012;12;PC,Steam
+Destiny 2;2017;16;PC,Steam,Epic,PlayStation,Xbox
+THE FINALS;2023;16;PC,Steam,PlayStation,Xbox
+Battlefield 2042;2021;16;PC,Steam,Epic,PlayStation,Xbox
+Battlefield 6;2025;18;PC,Steam,PlayStation,Xbox
+Borderlands 3;2019;18;PC,Steam,Epic,PlayStation,Xbox
+Borderlands 4;2025;18;PC,Steam,PlayStation,Xbox
+Control Ultimate Edition;2019;16;PC,Steam,Epic,PlayStation,Xbox
+Crysis Remastered;2020;16;PC,Steam,Epic,PlayStation,Xbox,Nintendo
+Days Gone;2019;18;PC,Steam,Epic,PlayStation
+DEATHLOOP;2021;18;PC,Steam,Epic,PlayStation
+Far Cry 6;2021;18;PC,Steam,Epic,PlayStation,Xbox
+Genshin Impact;2020;12;PC,PlayStation
+Honkai: Star Rail;2023;12;PC,PlayStation
+Monster Hunter Rise;2021;12;PC,Steam,PlayStation,Xbox,Nintendo
+Ori and the Will of the Wisps;2020;7;PC,Steam,Xbox,Nintendo
+Persona 5 Royal;2019;16;PC,Steam,PlayStation,Xbox,Nintendo
+Resident Evil Village;2021;18;PC,Steam,PlayStation,Xbox
+Shadow of the Tomb Raider;2018;18;PC,Steam,Epic,PlayStation,Xbox
+Tom Clancy's The Division 2;2019;18;PC,Steam,Epic,PlayStation,Xbox
+The Elder Scrolls Online;2014;18;PC,Steam,PlayStation,Xbox
+The Sims 4;2014;12;PC,Steam,Epic,PlayStation,Xbox
+Terraria;2011;12;PC,Steam,PlayStation,Xbox,Nintendo
+Warframe;2013;16;PC,Steam,PlayStation,Xbox,Nintendo
+Minecraft Dungeons;2020;7;PC,Steam,PlayStation,Xbox,Nintendo
+`.trim().split(/\r?\n/).map(line => {
+      const [name, year, age, platformText] = line.split(";");
+      return {id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),name,typeAr:"لعبة",type:"game",year:Number(year),fps:60,cpu:50,gpu:50,ram:16,vram:8,age:Number(age),platforms:platformText.split(",")};
+    });
+    const EXTRA_DEMANDING_GAMES = new Set([
+      "Assassin's Creed Shadows","Black Myth: Wukong","Call of Duty: Black Ops 6","DOOM: The Dark Ages",
+      "Dragon's Dogma 2","Indiana Jones and the Great Circle","Kingdom Come: Deliverance II",
+      "Monster Hunter Wilds","S.T.A.L.K.E.R. 2: Heart of Chornobyl","Silent Hill 2",
+      "Battlefield 6","Borderlands 4","Warhammer 40,000: Space Marine 2"
+    ]);
+    const EXTRA_ESPORTS_GAMES = new Set(["THE FINALS","Destiny 2","Warframe"]);
+    EXTRA_GAME_DATA.forEach(app => {
+      const recent = app.year >= 2023;
+      app.fps = recent ? 75 : app.year >= 2018 ? 90 : 120;
+      app.cpu = recent ? 62 : app.year >= 2018 ? 50 : 36;
+      app.gpu = recent ? 66 : app.year >= 2018 ? 50 : 32;
+      app.ram = recent ? 16 : app.year >= 2018 ? 16 : 8;
+      app.vram = recent ? 8 : app.year >= 2018 ? 6 : 4;
+      if (EXTRA_DEMANDING_GAMES.has(app.name)) {
+        app.fps = 60; app.cpu = 72; app.gpu = 80; app.ram = 32; app.vram = 12;
+      }
+      if (EXTRA_ESPORTS_GAMES.has(app.name)) {
+        app.cpu = 62; app.gpu = 42; app.ram = 16; app.vram = 6;
+      }
+    });
+    APPS.push(...EXTRA_GAME_DATA);
+
+    const EXTRA_SOFTWARE_NAMES = `
+Adobe Photoshop|Adobe Illustrator|Adobe InDesign|Adobe Lightroom Classic|Adobe Audition|Adobe Media Encoder|Adobe Animate|Adobe Substance 3D Painter|Adobe Substance 3D Designer|Adobe Acrobat Pro
+Autodesk 3ds Max|Autodesk Maya|Autodesk Revit|Autodesk Fusion|Autodesk Inventor|Autodesk Civil 3D|Autodesk Mudbox|Autodesk MotionBuilder|Autodesk Navisworks Manage|Autodesk ReCap Pro|Autodesk Alias|Autodesk Advance Steel
+SOLIDWORKS|CATIA|Siemens NX|Solid Edge|PTC Creo Parametric|Onshape|SketchUp Pro|Rhinoceros 3D|Vectorworks Architect|Graphisoft Archicad|Bentley MicroStation|ETABS|SAP2000|STAAD.Pro
+Lumion|Enscape|V-Ray|Twinmotion|Cinema 4D|Houdini|ZBrush|Marmoset Toolbag|KeyShot|OctaneRender|Redshift Renderer|Marvelous Designer|Daz Studio
+Final Cut Pro|Logic Pro|Affinity Photo 2|Affinity Designer 2|Affinity Publisher 2|Capture One Pro|Avid Media Composer|VEGAS Pro|OBS Studio|HandBrake|Audacity|GIMP|Krita|Inkscape|Shotcut|Kdenlive
+Microsoft Visual Studio 2022|IntelliJ IDEA|PyCharm|WebStorm|CLion|JetBrains Rider|Eclipse IDE|Xcode|Docker Desktop|VMware Workstation Pro|Oracle VirtualBox|Windows Subsystem for Linux|MATLAB|Wolfram Mathematica|RStudio|JupyterLab|Anaconda Navigator|PostgreSQL|Unity Editor|Godot Engine
+Autodesk AutoCAD LT|Autodesk Arnold|Autodesk Flame|Autodesk ShotGrid|Adobe Bridge|Adobe Character Animator|Adobe Dimension|Adobe Fresco|Adobe Premiere Rush|Corel VideoStudio Ultimate|CorelDRAW Graphics Suite|Corel Painter|PaintShop Pro|DxO PhotoLab|Topaz Photo AI|ON1 Photo RAW
+Nuke|Fusion Studio|Lightworks|PowerDirector|Camtasia|ScreenFlow|Reaper|FL Studio|Ableton Live|Steinberg Cubase|Studio One|Native Instruments Kontakt|iZotope RX|DaVinci Fusion|JetBrains DataGrip|JetBrains GoLand
+Ansys Mechanical|Ansys Fluent|COMSOL Multiphysics|SolidWorks Simulation|Altair HyperWorks|CLO 3D|Substance 3D Sampler|World Machine|World Creator|SpeedTree|Quixel Mixer|Meshroom|RealityCapture|Agisoft Metashape|ReCap Photo
+Microsoft Power BI Desktop|Tableau Desktop|SAS Studio|IBM SPSS Statistics|MATLAB Simulink|GNU Octave|Visual Studio Code Insiders|VSCodium|JetBrains Aqua|JetBrains Fleet
+`.trim().split("|").map(name => name.trim()).filter(Boolean).slice(0,92);
+    const CROSS_PLATFORM_SOFTWARE = new Set([
+      "GIMP","Krita","Inkscape","Audacity","OBS Studio","HandBrake","Shotcut","Kdenlive",
+      "JupyterLab","Anaconda Navigator","PostgreSQL","Unity Editor","Godot Engine","Visual Studio Code Insiders","VSCodium",
+      "RStudio","GNU Octave","Reaper","JetBrains Fleet","JetBrains Aqua","IntelliJ IDEA","PyCharm","WebStorm","CLion",
+      "JetBrains Rider","JetBrains DataGrip","JetBrains GoLand","Eclipse IDE","Docker Desktop",
+      "Oracle VirtualBox","MATLAB","Wolfram Mathematica","Ansys Mechanical","Ansys Fluent",
+      "COMSOL Multiphysics","Blender"
+    ]);
+    const MAC_ONLY_SOFTWARE = new Set(["Final Cut Pro","Logic Pro","Xcode","ScreenFlow"]);
+    const EXTRA_SOFTWARE = EXTRA_SOFTWARE_NAMES.map(name => {
+      const renderApp = /3d|maya|houdini|render|nuke|unreal|cinema|zbrush|arnold|twinmotion|lumion|octane|redshift|keyshot|marmoset|marvelous/i.test(name);
+      const videoApp = /premiere|after effects|final cut|media composer|resolve|fusion|lightworks|powerdirector|camtasia|vegas|screenflow|flame/i.test(name);
+      const cadApp = /autocad|solidworks|catia|siemens|revit|inventor|civil 3d|creo|onshape|sketchup|rhinoceros|vectorworks|archicad|microstation|etabs|sap2000|staad|ansys|comsol|hyperworks|shotgrid/i.test(name);
+      const developerApp = /visual studio|jetbrains|eclipse|xcode|docker|vmware|virtualbox|subsystem for linux|matlab|mathematica|rstudio|jupyter|anaconda|postgresql|octave|power bi|tableau|spss|sas|vscodium|fleet/i.test(name);
+      const cpu = renderApp || videoApp ? 78 : cadApp ? 68 : developerApp ? 62 : 54;
+      const gpu = renderApp ? 78 : videoApp ? 68 : cadApp ? 55 : developerApp ? 24 : 38;
+      return {
+        id:`software-${name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}`,
+        name,typeAr:"برنامج",type:"software",year:null,fps:90,cpu,gpu,
+        ram:renderApp || videoApp ? 32 : developerApp ? 24 : 16,
+        vram:renderApp ? 12 : videoApp || cadApp ? 8 : 4,age:null,
+        platforms:MAC_ONLY_SOFTWARE.has(name)
+          ? ["macOS"]
+          : CROSS_PLATFORM_SOFTWARE.has(name)
+            ? ["Windows","macOS","Linux"]
+            : name.startsWith("Adobe ") || name.startsWith("Affinity ") || name.startsWith("JetBrains ") || ["Capture One Pro","Ableton Live","Steinberg Cubase","Studio One","FL Studio","Reaper","VEGAS Pro"].includes(name)
+              ? ["Windows","macOS"]
+              : ["Windows"]
+      };
+    });
+    APPS.push(...EXTRA_SOFTWARE);
+
+    const CPUS = [
+      ["i5-4460","Intel Core i5-4460 (4th Gen)",21],["i7-4770","Intel Core i7-4770 (4th Gen)",26],
+      ["i7-4790k","Intel Core i7-4790K (4th Gen)",30],["i5-6500","Intel Core i5-6500 (6th Gen)",26],
+      ["i7-7700k","Intel Core i7-7700K (7th Gen)",37],["i5-8400","Intel Core i5-8400 (8th Gen)",41],
+      ["i7-9700k","Intel Core i7-9700K (9th Gen)",54],["i5-10400f","Intel Core i5-10400F (10th Gen)",53],
+      ["i7-10700k","Intel Core i7-10700K (10th Gen)",63],["i5-11400f","Intel Core i5-11400F (11th Gen)",58],
+      ["i9-11900k","Intel Core i9-11900K (11th Gen)",69],["i3-12100f","Intel Core i3-12100F (12th Gen)",59],
+      ["i5-12400f","Intel Core i5-12400F (12th Gen)",70],["i7-12700k","Intel Core i7-12700K (12th Gen)",83],
+      ["i5-13600k","Intel Core i5-13600K (13th Gen)",88],["i7-13700k","Intel Core i7-13700K (13th Gen)",93],
+      ["i5-14600k","Intel Core i5-14600K (14th Gen)",91],["i7-14700k","Intel Core i7-14700K (14th Gen)",97],
+      ["i9-14900k","Intel Core i9-14900K (14th Gen)",100],["r5-1600","AMD Ryzen 5 1600 (1000 Series)",38],
+      ["r7-1700x","AMD Ryzen 7 1700X (1000 Series)",44],["r5-2600","AMD Ryzen 5 2600 (2000 Series)",45],
+      ["r5-3600","AMD Ryzen 5 3600 (3000 Series)",56],["r7-3700x","AMD Ryzen 7 3700X (3000 Series)",63],
+      ["r5-5600x","AMD Ryzen 5 5600X (5000 Series)",71],["r7-5800x3d","AMD Ryzen 7 5800X3D (5000 Series)",81],
+      ["r5-7600x","AMD Ryzen 5 7600X (7000 Series)",82],["r7-7700x","AMD Ryzen 7 7700X (7000 Series)",87],
+      ["r7-7800x3d","AMD Ryzen 7 7800X3D (7000 Series)",92],["r9-7950x","AMD Ryzen 9 7950X (7000 Series)",98]
+    ].map(([id,name,score]) => ({id,name,score}));
+    const GPUS = [
+      ["uhd-630","Intel UHD 630 (Integrated)",8,1],["vega-8","AMD Radeon Vega 8 (Integrated)",13,2],
+      ["gtx-960","NVIDIA GTX 960 (2GB)",18,2],["gtx-970","NVIDIA GTX 970 (4GB)",25,4],
+      ["gtx-1050ti","NVIDIA GTX 1050 Ti (4GB)",22,4],["rx-570","AMD Radeon RX 570 (4GB)",27,4],
+      ["rx-580","AMD Radeon RX 580 (8GB)",31,8],["gtx-1650","NVIDIA GTX 1650 (4GB)",29,4],
+      ["gtx-1060","NVIDIA GTX 1060 (6GB)",33,6],["gtx-1660s","NVIDIA GTX 1660 Super (6GB)",41,6],
+      ["gtx-1070","NVIDIA GTX 1070 (8GB)",42,8],["gtx-1080ti","NVIDIA GTX 1080 Ti (11GB)",54,11],
+      ["rx-5600xt","AMD Radeon RX 5600 XT (6GB)",45,6],["rtx-2060","NVIDIA RTX 2060 (6GB)",47,6],
+      ["rtx-3050","NVIDIA RTX 3050 (8GB)",46,8],["rx-6600","AMD Radeon RX 6600 (8GB)",52,8],
+      ["rx-5700xt","AMD Radeon RX 5700 XT (8GB)",55,8],["rtx-2070s","NVIDIA RTX 2070 Super (8GB)",58,8],
+      ["rtx-3060","NVIDIA RTX 3060 (12GB)",57,12],["rx-7600","AMD Radeon RX 7600 (8GB)",61,8],
+      ["rtx-4060","NVIDIA RTX 4060 (8GB)",64,8],["rtx-3060ti","NVIDIA RTX 3060 Ti (8GB)",65,8],
+      ["rx-6700xt","AMD Radeon RX 6700 XT (12GB)",67,12],["rtx-3070","NVIDIA RTX 3070 (8GB)",71,8],
+      ["rx-7700xt","AMD Radeon RX 7700 XT (12GB)",76,12],["rtx-3080","NVIDIA RTX 3080 (10GB)",80,10],
+      ["rtx-4070","NVIDIA RTX 4070 (12GB)",82,12],["rx-6800xt","AMD Radeon RX 6800 XT (16GB)",79,16],
+      ["rx-7800xt","AMD Radeon RX 7800 XT (16GB)",83,16],["rtx-4070ts","NVIDIA RTX 4070 Ti Super (16GB)",90,16],
+      ["rtx-4080","NVIDIA RTX 4080 (16GB)",94,16],["rx-7900xtx","AMD Radeon RX 7900 XTX (24GB)",95,24],
+      ["rtx-4090","NVIDIA RTX 4090 (24GB)",100,24]
+    ].map(([id,name,score,vram]) => ({id,name,score,vram}));
+    const DEFAULT_RIG = {cpu:"i5-12400f",gpu:"rtx-4060",ram:16,resolution:"1080p"};
+    const STORAGE_KEYS = {rig:"codelaunch-rig-v1",saved:"codelaunch-profiles-v1",lang:"codelaunch-language-v1"};
+    const $ = id => document.getElementById(id);
+    let lang = localStorage.getItem(STORAGE_KEYS.lang) === "en" ? "en" : "ar";
+    let rig = normalizeRig(readStored(STORAGE_KEYS.rig, DEFAULT_RIG));
+    let catalogPage = 1;
+    let catalogBrowseAll = false;
+    const CATALOG_BROWSE_SIZE = 12;
+    const CATALOG_PAGE_SIZE = 24;
+
+    function normalizeRig(config) {
+      return {
+        cpu:CPUS.some(item => item.id === config.cpu) ? config.cpu : DEFAULT_RIG.cpu,
+        gpu:GPUS.some(item => item.id === config.gpu) ? config.gpu : DEFAULT_RIG.gpu,
+        ram:[8,16,32,64].includes(Number(config.ram)) ? Number(config.ram) : DEFAULT_RIG.ram,
+        resolution:["1080p","1440p","4k"].includes(config.resolution) ? config.resolution : DEFAULT_RIG.resolution
+      };
+    }
+
+    function readStored(key, fallback) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value && typeof value === "object" ? value : Array.isArray(fallback) ? [...fallback] : {...fallback};
+      } catch (error) {
+        return Array.isArray(fallback) ? [...fallback] : {...fallback};
+      }
+    }
+    function appName(app) { return app.name; }
+    function text(ar, en) { return lang === "ar" ? ar : en; }
+    function currentCpu() { return CPUS.find(item => item.id === rig.cpu) || CPUS.find(item => item.id === DEFAULT_RIG.cpu); }
+    function currentGpu() { return GPUS.find(item => item.id === rig.gpu) || GPUS.find(item => item.id === DEFAULT_RIG.gpu); }
+    function evaluate(app, config) {
+      const cpu = CPUS.find(item => item.id === config.cpu) || currentCpu();
+      const gpu = GPUS.find(item => item.id === config.gpu) || currentGpu();
+      const resFactor = config.resolution === "4k" ? 1.75 : config.resolution === "1440p" ? 1.3 : 1;
+      const cpuPct = Math.round(cpu.score / app.cpu * 100);
+      const gpuPct = Math.round(gpu.score / (app.gpu * (app.type === "game" ? resFactor : 1)) * 100);
+      const vramPct = Math.round(gpu.vram / (app.vram * (app.type === "game" && config.resolution === "4k" ? 1.4 : 1)) * 100);
+      const ramPct = Math.round(Number(config.ram || 16) / app.ram * 100);
+      let score = Math.round(Math.min(cpuPct, gpuPct, vramPct, ramPct) * .55 + (cpuPct + gpuPct + vramPct + ramPct) / 4 * .45);
+      score = Math.max(8, Math.min(100, score));
+      const rating = score >= 88 ? "excellent" : score >= 68 ? "good" : score >= 45 ? "average" : "poor";
+      const limiting = [
+        ["cpu", cpuPct, text("المعالج", "CPU")],
+        ["gpu", gpuPct, text("كرت الشاشة", "GPU")],
+        ["vram", vramPct, "VRAM"],
+        ["ram", ramPct, "RAM"]
+      ].sort((a,b) => a[1] - b[1])[0];
+      const scale = app.type === "game" ? Math.min(cpuPct * 1.12, gpuPct, vramPct < 60 ? gpuPct * .7 : gpuPct) / 100 : 0;
+      const fps = app.type === "game" ? Math.max(12, Math.round(app.fps * scale)) : null;
+      return {score,rating,cpuPct,gpuPct,vramPct,ramPct,bottleneck:limiting[2],bottleneckPct:limiting[1],fps};
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    }
+    function buildOptions(select, items, selected, titleFn) {
+      select.replaceChildren(...items.map(item => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = titleFn(item);
+        option.selected = item.id === selected;
+        return option;
+      }));
+    }
+    function initControls() {
+      buildOptions($("cpu"), CPUS, rig.cpu, item => item.name);
+      buildOptions($("gpu"), GPUS, rig.gpu, item => item.name);
+      $("ram").value = String([8,16,32,64].includes(Number(rig.ram)) ? rig.ram : 16);
+      $("resolution").value = ["1080p","1440p","4k"].includes(rig.resolution) ? rig.resolution : "1080p";
+      $("cpu").value = rig.cpu;
+      $("gpu").value = rig.gpu;
+      const options = APPS.map(app => {
+        const option = document.createElement("option");
+        option.value = app.id;
+        option.textContent = app.name;
+        return option;
+      });
+      $("compare-title").replaceChildren(...options.map(option => option.cloneNode(true)));
+      $("save-title").replaceChildren(...options.map(option => option.cloneNode(true)));
+      ["a","b"].forEach(side => {
+        buildOptions($(`compare-cpu-${side}`), CPUS, side === "a" ? rig.cpu : "r7-7800x3d", item => item.name);
+        buildOptions($(`compare-gpu-${side}`), GPUS, side === "a" ? rig.gpu : "rtx-4070", item => item.name);
+        $(`compare-ram-${side}`).value = String(side === "a" ? rig.ram : 32);
+        $(`compare-res-${side}`).value = rig.resolution;
+      });
+      $("compare-title").value = "cyberpunk-2077";
+      $("save-title").value = "cyberpunk-2077";
+      $("upgrade-title").replaceChildren(...options.map(option => option.cloneNode(true)));
+      $("upgrade-title").value = "cyberpunk-2077";
+      $("explain-title").replaceChildren(...options.map(option => option.cloneNode(true)));
+      $("explain-title").value = "cyberpunk-2077";
+    }
+    function syncCpuNames() {
+      ["cpu","compare-cpu-a","compare-cpu-b"].forEach(id => {
+        const select = $(id);
+        let caption = $(id + "-full-name");
+        if (!caption) {
+          caption = document.createElement("small");
+          caption.id = id + "-full-name";
+          caption.className = "cpu-selection-name";
+          select.after(caption);
+          select.setAttribute("aria-describedby",caption.id);
+        }
+        caption.textContent = select.selectedOptions[0]?.textContent || "";
+        select.title = caption.textContent;
+      });
+    }
+    function scoreMeaning() {
+      return text("توافق تقديري حسب معادلة الموقع، بسقف 100%. ليس نسبة FPS أو ضمان تشغيل؛ بلوغ السقف لا يعني أن كل مكوّن حقق 100%.","Estimated compatibility from the site's formula, capped at 100%. Not an FPS percentage or a guarantee; reaching the cap does not mean every component reached 100%.");
+    }
+    function limitingNote(result) {
+      return result.bottleneckPct >= 100
+        ? text("كل المكوّنات تحقق المتطلبات التقديرية؛ الأقل نسبيًا: ","All components meet the estimated requirements; lowest relative ratio: ") + result.bottleneck + text(". ليس توصية بالترقية.",". Not an upgrade recommendation.")
+        : text("أقل نسبة مقارنة بالمتطلبات التقديرية: ","Lowest ratio against estimated requirements: ") + result.bottleneck + text(". ليس تشخيصًا باختبار فعلي.",". Not a benchmark diagnosis.");
+    }
+    function platformNote(app) {
+      const hasPc = app.platforms.some(platform => ["PC","Windows","Steam","Epic","Linux","macOS"].includes(platform));
+      return hasPc
+        ? text("تقدير لجهاز PC فقط، وليس أداء PlayStation أو Xbox أو Nintendo.","PC estimate only, not PlayStation, Xbox or Nintendo performance.")
+        : text("تقدير افتراضي لجهاز PC؛ بيانات التوفر لا تذكر نسخة PC، ولا تمثل هذه الأرقام أداء المنصة الأصلية.","Hypothetical PC estimate: availability data lists no PC version. These numbers do not represent native-platform performance.");
+    }
+    function syncRig() {
+      syncCpuNames();
+      rig = {cpu:$("cpu").value,gpu:$("gpu").value,ram:Number($("ram").value),resolution:$("resolution").value};
+      localStorage.setItem(STORAGE_KEYS.rig, JSON.stringify(rig));
+      renderCatalog();
+      renderComparison();
+      renderUpgrade();
+      renderExplain();
+      renderPsu();
+    }
+    function renderCatalog() {
+      $("catalog-estimate-note").textContent = scoreMeaning() + " " + text("الأرقام ناتجة عن نموذج، وبعض المتطلبات مولّد حسب سنة الإصدار؛ ليست اختبارات فعلية.","Numbers come from a model, with some requirements generated by release year; they are not benchmarks.");
+      const query = $("search").value.trim().toLocaleLowerCase();
+      const category = $("category").value;
+      const platform = $("platform-filter").value;
+      const allItems = APPS.filter(app =>
+        (category === "all" || app.type === category) &&
+        (platform === "all" || app.platforms.includes(platform)) &&
+        app.name.toLocaleLowerCase().includes(query)
+      );
+      const filtered = Boolean(query || category !== "all" || platform !== "all");
+      const browsing = catalogBrowseAll || filtered;
+      catalogPage = Math.max(1, Math.min(catalogPage, Math.ceil(allItems.length / CATALOG_BROWSE_SIZE) || 1));
+      const items = browsing ? allItems.slice((catalogPage - 1) * CATALOG_BROWSE_SIZE, catalogPage * CATALOG_BROWSE_SIZE) : allItems.slice(0, 8);
+      $("results-count").hidden = !filtered;
+      $("results-count").textContent = filtered ? text(`${allItems.length} نتيجة`, `${allItems.length} results`) : "";
+      const grid = $("catalog-grid");
+      if (!items.length) {
+        grid.innerHTML = `<p class="empty">${escapeHtml(text("لا توجد نتائج مطابقة. جرّب تغيير البحث أو نوع المحتوى.","No results. Try changing your search or content type."))}</p>`;
+        $("catalog-more").replaceChildren();
+        return;
+      }
+      grid.innerHTML = items.map((app,index) => {
+        const result = evaluate(app, rig);
+        const metric = app.type === "game" ? `${result.fps} ${text("إطار/ث","FPS")}` : `${result.score}%`;
+        return `<button type="button" class="app-card" data-open-detail="${app.id}" aria-label="${escapeHtml(text("افتح تحليل","Open analysis"))}: ${escapeHtml(app.name)}">
+          <span class="card-top"><span><span class="card-title">${escapeHtml(app.name)}</span><br><span class="card-meta">${escapeHtml(app.type === "game" ? text("لعبة","Game") : text("برنامج","Software"))}${app.year ? ` · ${app.year}` : ""}</span></span><span class="rating ${result.rating}" title="${escapeHtml(scoreMeaning())}">${escapeHtml(text("توافق تقديري","Est. compatibility"))}<br>${result.score}%</span></span>
+          <span class="badge-row"><span class="badge age">${app.age ? `PEGI ${app.age}` : escapeHtml(text("غير مصنف عمرياً","Not age-rated"))}</span>${`<span class="availability-label">${escapeHtml(text("متاح على:","Available on:"))}</span>`}${app.platforms.map(item => `<span class="badge platform">${escapeHtml(item)}</span>`).join("")}</span>
+          <span class="card-score"><span>${escapeHtml(text("أداء PC تقديري، غير مختبر","Estimated PC performance, not benchmarked"))}</span><strong>${metric}</strong></span>
+          <span class="meter" aria-label="${result.score}%"><span style="width:${result.score}%"></span></span>
+          <span class="hint">${escapeHtml(platformNote(app))}</span>
+          <span class="hint">${escapeHtml(limitingNote(result))}</span>
+        </button>`;
+      }).join("");
+      grid.querySelectorAll(".app-card").forEach((card,index) => {
+        card.style.animationDelay = `${Math.min(index,16) * 18}ms`;
+      });
+      const pages = Math.max(1, Math.ceil(allItems.length / CATALOG_BROWSE_SIZE));
+      $("catalog-more").innerHTML = !browsing
+        ? `<button type="button" class="btn btn-primary" data-browse-all>${escapeHtml(text("تصفّح الكل","Browse all"))}</button>`
+        : `<nav class="controls" aria-label="${escapeHtml(text("تصفّح النتائج","Results pagination"))}"><button type="button" class="btn" data-catalog-page="-1" ${catalogPage <= 1 ? "disabled" : ""}>${escapeHtml(text("السابق","Previous"))}</button><span class="muted" aria-live="polite">${escapeHtml(text(`صفحة ${catalogPage} من ${pages}`,`Page ${catalogPage} of ${pages}`))}</span><button type="button" class="btn" data-catalog-page="1" ${catalogPage >= pages ? "disabled" : ""}>${escapeHtml(text("التالي","Next"))}</button>${!filtered ? `<button type="button" class="btn" data-catalog-preview>${escapeHtml(text("رجوع للمختارات","Back to preview"))}</button>` : ""}</nav>`;
+    }
+    function appById(id) { return APPS.find(app => app.id === id); }
+    function renderDetail(id) {
+      const app = appById(id);
+      if (!app) return;
+      const result = evaluate(app, rig);
+      const metric = app.type === "game" ? `${result.fps} ${text("إطار/ث","FPS")}` : `${result.score}%`;
+      $("detail-content").innerHTML = `
+        <div class="dialog-header"><div><span class="eyebrow">${escapeHtml(text("تحليل التوافق","COMPATIBILITY ANALYSIS"))}</span><h2 id="detail-title" style="margin:5px 0">${escapeHtml(app.name)}</h2><span class="badge">${escapeHtml(app.type === "game" ? text("لعبة","Game") : text("برنامج","Software"))}${app.year ? ` · ${app.year}` : ""}</span></div><button id="close-detail" class="btn" type="button" aria-label="${escapeHtml(text("إغلاق","Close"))}">×</button></div>
+        <div class="badge-row" style="margin-top:12px"><span class="badge age">${app.age ? `PEGI ${app.age} · ${escapeHtml(text("قد يختلف حسب المنطقة","ratings vary by region"))}` : escapeHtml(text("غير مصنف عمرياً","Not age-rated"))}</span>${`<span class="availability-label">${escapeHtml(text("متاح على:","Available on:"))}</span>`}${app.platforms.map(item => `<span class="badge platform">${escapeHtml(item)}</span>`).join("")}</div>
+        <div class="detail-grid">
+          <section class="detail-box"><h3>${escapeHtml(text("التوافق التقديري","Estimated compatibility"))}</h3><p class="estimate-note">${escapeHtml(scoreMeaning())}</p><div class="compare-score">${result.score}%</div><p>${escapeHtml(text("تقييم الجهاز الحالي","Current rig rating"))}: <strong class="rating ${result.rating}">${escapeHtml(ratingLabel(result.rating))}</strong></p><div class="meter"><span style="width:${result.score}%"></span></div><p style="margin:10px 0 0">${escapeHtml(text("أداء PC تقديري، غير مختبر","Estimated PC performance, not benchmarked"))}: <strong>${escapeHtml(metric)}</strong></p></section>
+          <section class="detail-box"><h3>${escapeHtml(text("تشخيص سريع","Quick diagnosis"))}</h3><p>${escapeHtml(limitingNote(result))} (${result.bottleneckPct}%).</p><p class="estimate-note">${escapeHtml(platformNote(app))}</p><p class="muted">${escapeHtml(text("هذه أرقام تقريبية وليست اختباراً فعلياً؛ تختلف النتائج حسب إعدادات الرسوميات والتبريد والتعريفات.","These are estimates, not live benchmarks; results vary with graphics settings, cooling, and drivers."))}</p></section>
+          <section class="detail-box"><h3>${escapeHtml(text("جهازك مقابل الموصى به","Your rig vs recommended"))}</h3><table class="spec-table"><thead><tr><th>${escapeHtml(text("المكوّن","Component"))}</th><th>${escapeHtml(text("جهازك","Your rig"))}</th><th>${escapeHtml(text("نسبة تقريبية","Approx. ratio"))}</th></tr></thead><tbody>
+            <tr><td>CPU</td><td>${escapeHtml(currentCpu().name)}</td><td>${result.cpuPct}%</td></tr>
+            <tr><td>GPU</td><td>${escapeHtml(currentGpu().name)}</td><td>${result.gpuPct}%</td></tr>
+            <tr><td>VRAM</td><td>${currentGpu().vram} GB</td><td>${result.vramPct}%</td></tr>
+            <tr><td>RAM</td><td>${rig.ram} GB</td><td>${result.ramPct}%</td></tr>
+          </tbody></table></section>
+          <section class="detail-box"><h3>${escapeHtml(text("المتطلبات التقديرية","Estimated requirements"))}</h3><p>${escapeHtml(text("المعالج","CPU"))}: ${app.cpu}/100</p><p>${escapeHtml(text("كرت الشاشة","GPU"))}: ${app.gpu}/100</p><p>VRAM: ${app.vram} GB · RAM: ${app.ram} GB</p><p>${escapeHtml(text("الدقة الحالية","Current resolution"))}: ${escapeHtml(rig.resolution)}</p></section>
+        </div>`;
+      $("detail-dialog").showModal();
+      $("close-detail").addEventListener("click", () => $("detail-dialog").close());
+    }
+    function ratingLabel(rating) {
+      const labels = {excellent:text("ممتاز","Excellent"),good:text("جيد","Good"),average:text("متوسط","Average"),poor:text("ضعيف","Poor")};
+      return labels[rating];
+    }
+    function comparisonConfig(side) {
+      return {
+        cpu:$(`compare-cpu-${side}`).value,
+        gpu:$(`compare-gpu-${side}`).value,
+        ram:Number($(`compare-ram-${side}`).value),
+        resolution:$(`compare-res-${side}`).value
+      };
+    }
+    function renderComparison() {
+      syncCpuNames();
+      const app = appById($("compare-title").value);
+      if (!app) return;
+      const sides = ["a","b"].map((side,index) => {
+        const config = comparisonConfig(side);
+        const result = evaluate(app,config);
+        const performance = app.type === "game" ? `${result.fps} ${text("إطار/ث","FPS")}` : `${result.score}%`;
+        const cpu = CPUS.find(item => item.id === config.cpu);
+        const gpu = GPUS.find(item => item.id === config.gpu);
+        const label = $(`compare-name-${side}`).value.trim() || text(`التجميعة ${index + 1}`,`Configuration ${index + 1}`);
+        return {side,config,result,performance,cpu,gpu,label};
+      });
+      $("comparison-results").innerHTML = sides.map(({side,config,result,performance,cpu,gpu,label}) => `
+        <article class="compare-card">
+          <h3>${escapeHtml(label)}</h3>
+          <div class="compare-score">${result.score}%</div>
+          <p>${escapeHtml(text("أداء PC تقديري، غير مختبر","Estimated PC performance, not benchmarked"))}: <strong>${escapeHtml(performance)}</strong> · ${escapeHtml(ratingLabel(result.rating))}</p>
+          <div class="meter"><span style="width:${result.score}%"></span></div>
+          <p>${escapeHtml(cpu.name)}<br>${escapeHtml(gpu.name)} · ${config.ram} GB RAM · ${escapeHtml(config.resolution)}</p>
+          <p>${escapeHtml(limitingNote(result))}</p><p class="estimate-note">${escapeHtml(scoreMeaning())} ${escapeHtml(platformNote(app))}</p>
+          <table class="spec-table"><thead><tr><th>${escapeHtml(text("القطعة","Component"))}</th><th>${escapeHtml(text("نسبة الأداء","Readiness"))}</th></tr></thead><tbody>
+            <tr><td>CPU</td><td>${result.cpuPct}%</td></tr>
+            <tr><td>GPU</td><td>${result.gpuPct}%</td></tr>
+            <tr><td>VRAM</td><td>${result.vramPct}%</td></tr>
+            <tr><td>RAM</td><td>${result.ramPct}%</td></tr>
+          </tbody></table>
+        </article>`).join("");
+      const scoreDelta = sides[1].result.score - sides[0].result.score;
+      const performanceDelta = app.type === "game"
+        ? `${sides[1].result.fps - sides[0].result.fps} ${text("إطار/ث","FPS")}`
+        : `${scoreDelta} ${text("نقطة","points")}`;
+      const metricDelta = app.type === "game" ? sides[1].result.fps - sides[0].result.fps : scoreDelta;
+      const direction = metricDelta > 0
+        ? text(`التجميعة الثانية أفضل (${Math.abs(metricDelta)} ${app.type === "game" ? "إطار/ث" : "نقطة"})`,`Configuration 2 leads (${Math.abs(metricDelta)} ${app.type === "game" ? "FPS" : "points"})`)
+        : metricDelta < 0
+          ? text(`التجميعة الأولى أفضل (${Math.abs(metricDelta)} ${app.type === "game" ? "إطار/ث" : "نقطة"})`,`Configuration 1 leads (${Math.abs(metricDelta)} ${app.type === "game" ? "FPS" : "points"})`)
+          : text(`لا يوجد فرق تقديري في الأداء (${performanceDelta})`,`Estimated performance is tied (${performanceDelta})`);
+      $("comparison-delta").textContent = `${app.name} — ${direction}`;
+    }
+    const GUIDE = [
+      ["CPU — المعالج","ينفذ تعليمات اللعبة والبرنامج. يهم أداء النواة الواحدة في الألعاب التنافسية، وتفيد الأنوية المتعددة في الريندر والبناء البرمجي.","CPU — Processor","Runs game and app instructions. Single-core speed matters in esports; more cores help rendering and software builds."],
+      ["GPU — كرت الشاشة","يرسم الصور والإطارات. عادةً يصبح أهم عند رفع دقة العرض أو جودة الرسومات.","GPU — Graphics card","Renders images and frames. It usually matters more at higher resolutions and graphics settings."],
+      ["VRAM — ذاكرة الفيديو","ذاكرة مخصصة لكرت الشاشة لتخزين الخامات والمشاهد. نقصها قد يسبب تقطيعاً أو خفض جودة الخامات.","VRAM — Video memory","Dedicated graphics memory for textures and scenes. Running short can cause stutter or lower texture quality."],
+      ["RAM — الذاكرة","مساحة العمل المؤقتة للبرامج. زيادة الذاكرة تفيد عند تشغيل ألعاب حديثة أو برامج كثيرة معاً.","RAM — System memory","Temporary workspace for apps. More memory helps modern games and multitasking."],
+      ["كيف أقرأ التقييم؟","التقييم هنا تقديري لمقارنة جهازك بمتطلبات مرجعية، وليس نتيجة اختبار مباشر. ابدأ بمراجعة المكوّن الأقل نسبة.","How to read the score","This estimate compares your PC to reference requirements; it is not a live benchmark. Start with the lowest component ratio."],
+      ["خطوات الاستخدام","اختر مواصفات قريبة من جهازك، افتح اللعبة لعرض التفاصيل، استخدم صفحة المقارنة، ثم احفظ الإعداد باسم واضح.","How to use the site","Choose specs close to your PC, open a title for details, compare items, then save the setup with a clear name."]
+    ];
+    function renderGuide() {
+      $("guide-grid").innerHTML = GUIDE.map(item => `<article class="guide-card"><h3>${escapeHtml(lang === "ar" ? item[0] : item[2])}</h3><p>${escapeHtml(lang === "ar" ? item[1] : item[3])}</p></article>`).join("");
+    }
+    function savedProfiles() {
+      const value = readStored(STORAGE_KEYS.saved, []);
+      return Array.isArray(value) ? value.filter(item => item && typeof item.name === "string" && appById(item.appId) && item.rig && typeof item.rig === "object") : [];
+    }
+    function renderSaved() {
+      const profiles = savedProfiles();
+      if (!profiles.length) {
+        $("saved-list").innerHTML = `<p class="empty">${escapeHtml(text("لا توجد إعدادات محفوظة بعد. احفظ أول إعداد من النموذج أعلاه.","No saved configurations yet. Save your first setup above."))}</p>`;
+        return;
+      }
+      $("saved-list").innerHTML = profiles.map((profile,index) => {
+        const app = appById(profile.appId);
+        const result = evaluate(app,profile.rig);
+        return `<article class="guide-card"><div class="saved-row"><h3>${escapeHtml(profile.name)}</h3><button class="btn btn-danger" type="button" data-delete-profile="${index}">${escapeHtml(text("حذف","Delete"))}</button></div><p>${escapeHtml(app.name)}</p><p>${escapeHtml(CPUS.find(item => item.id === profile.rig.cpu)?.name || "")}</p><p>${escapeHtml(GPUS.find(item => item.id === profile.rig.gpu)?.name || "")} · ${Number(profile.rig.ram) || 16} GB RAM · ${escapeHtml(profile.rig.resolution || "1080p")}</p><p>${escapeHtml(text("النتيجة وقت الحفظ","Score when saved"))}: <strong>${result.score}%</strong></p><button class="btn btn-primary" type="button" data-load-profile="${index}">${escapeHtml(text("استعادة هذا الإعداد","Load this setup"))}</button></article>`;
+      }).join("");
+    }
+    function saveProfile() {
+      const name = $("profile-name").value.trim();
+      if (!name) {
+        $("profile-name").focus();
+        $("profile-name").setCustomValidity(text("اكتب اسماً للإعداد أولاً.","Enter a name for this configuration first."));
+        $("profile-name").reportValidity();
+        return;
+      }
+      $("profile-name").setCustomValidity("");
+      const profiles = savedProfiles();
+      profiles.unshift({id:Date.now().toString(36) + Math.random().toString(36).slice(2,7),name,appId:$("save-title").value,rig:{...rig}});
+      localStorage.setItem(STORAGE_KEYS.saved,JSON.stringify(profiles.slice(0,30)));
+      $("profile-name").value = "";
+      renderSaved();
+    }
+    function loadProfile(index) {
+      const profile = savedProfiles()[index];
+      if (!profile) return;
+      rig = normalizeRig(profile.rig);
+      $("cpu").value = rig.cpu;
+      $("gpu").value = rig.gpu;
+      $("ram").value = String(rig.ram);
+      $("resolution").value = rig.resolution;
+      $("save-title").value = profile.appId;
+      localStorage.setItem(STORAGE_KEYS.rig,JSON.stringify(rig));
+      renderCatalog(); renderComparison();
+      activateTab("catalog");
+      renderDetail(profile.appId);
+    }
+    function activateTab(name) {
+      document.querySelectorAll(".tab").forEach(button => {
+        const selected = button.dataset.tab === name;
+        button.classList.toggle("active",selected);
+        button.setAttribute("aria-selected",String(selected));
+      });
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        const selected = panel.id === `tab-${name}`;
+        panel.classList.toggle("active",selected);
+        panel.hidden = !selected;
+      });
+      if (name === "compare") renderComparison();
+      if (name === "saved") renderSaved();
+      if (name === "upgrade") renderUpgrade();
+      if (name === "guide") renderExplain();
+      if (name === "more") renderPsu();
+    }
+    function applyLanguage() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll("[data-ar][data-en]").forEach(element => {
+        element.textContent = element.dataset[lang];
+      });
+      document.querySelectorAll("[data-language-toggle]").forEach(button => {
+        button.textContent = lang === "ar" ? "English" : "العربية";
+      });
+      document.querySelectorAll("#category option").forEach(option => option.textContent = option.dataset[lang]);
+      $("platform-filter").options[0].textContent = lang === "ar" ? "كل المنصات" : "All platforms";
+      $("search").placeholder = lang === "ar" ? "مثال: Cyberpunk, Blender..." : "Try Cyberpunk, Blender...";
+      renderCatalog(); renderComparison(); renderGuide();
+      renderAndroid();
+      renderIos();
+      renderUpgrade();
+      renderExplain();
+      renderPsu();
+      if ($("tab-saved").classList.contains("active")) renderSaved();
+    }
+    const ANDROID_CATS = {
+      rpg:["أدوار","RPG"],action:["أكشن","Action"],shooter:["تصويب","Shooter"],br:["باتل رويال","Battle Royale"],sandbox:["ساندبوكس","Sandbox"],
+      sim:["محاكاة","Simulation"],social:["اجتماعي","Social"],strategy:["استراتيجية","Strategy"],arcade:["أركيد","Arcade"],puzzle:["ألغاز","Puzzle"],
+      moba:["موبا","MOBA"],ar:["واقع معزز","AR"],racing:["سباقات","Racing"],card:["كروت","Card"],fighting:["قتال","Fighting"],sports:["رياضة","Sports"],
+      board:["لوحية","Board"],msg:["مراسلة","Messaging"],video:["فيديو","Video"],music:["موسيقى","Music"],tools:["أدوات","Tools"],maps:["خرائط","Maps"],
+      work:["إنتاجية","Productivity"],photo:["صور وتصميم","Photo & Design"],learn:["تعليم","Education"],ai:["ذكاء اصطناعي","AI"],
+      ride:["مواصلات","Transport"],shop:["تسوق","Shopping"],pay:["مدفوعات","Payments"]
+    };
+    const ANDROID_GAMES_RAW = `
+Genshin Impact|rpg|8|13|4|8
+Honkai: Star Rail|rpg|8|13|4|8
+Wuthering Waves|rpg|9|13|6|8
+Zenless Zone Zero|action|9|13|6|8
+Honkai Impact 3rd|action|8|12|4|6
+Diablo Immortal|rpg|8|12|4|6
+Call of Duty: Mobile|shooter|6|12|3|6
+PUBG MOBILE|br|6|12|3|6
+Free Fire|br|5|11|2|4
+Free Fire MAX|br|6|12|3|6
+Standoff 2|shooter|6|11|3|4
+Critical Ops|shooter|6|11|2|4
+Sniper 3D|shooter|5|10|2|3
+Minecraft|sandbox|8|12|2|4
+Roblox|sandbox|6|12|2|4
+Terraria|sandbox|5|10|2|3
+Stardew Valley|sim|5|10|2|3
+Hay Day|sim|6|10|1|2
+Among Us|social|6|11|2|3
+Clash of Clans|strategy|5|11|2|3
+Clash Royale|strategy|5|11|2|3
+Rise of Kingdoms|strategy|6|11|2|4
+Lords Mobile|strategy|5|10|2|3
+Plants vs. Zombies 2|strategy|5|10|1|2
+Brawl Stars|action|6|12|2|4
+Subway Surfers|arcade|5|10|1|2
+Temple Run 2|arcade|5|10|1|2
+Geometry Dash|arcade|5|10|1|2
+Candy Crush Saga|puzzle|5|10|2|3
+Royal Match|puzzle|6|11|2|3
+Mobile Legends: Bang Bang|moba|5|11|2|4
+League of Legends: Wild Rift|moba|6|12|3|4
+Pokémon UNITE|moba|8|12|3|4
+Pokémon GO|ar|8|12|2|4
+Asphalt 9: Legends|racing|8|13|3|6
+Real Racing 3|racing|5|11|2|4
+CarX Street|racing|8|12|3|6
+Hill Climb Racing 2|racing|5|10|1|2
+Hearthstone|card|7|11|2|3
+Marvel Snap|card|8|12|3|4
+Raid: Shadow Legends|rpg|7|12|3|4
+Summoners War|rpg|6|11|2|3
+Black Desert Mobile|rpg|9|13|4|8
+Mortal Kombat|fighting|6|11|3|4
+Shadow Fight 3|fighting|6|11|3|4
+8 Ball Pool|sports|5|10|2|3
+eFootball|sports|8|12|3|4
+EA SPORTS FC Mobile|sports|8|12|3|4
+Dream League Soccer|sports|7|11|2|3
+Ludo King|board|5|10|1|2
+`;
+    const ANDROID_APPS_RAW = `
+WhatsApp|msg|5|11|1|3
+Telegram|msg|6|11|1|3
+Messenger|msg|8|12|2|3
+Facebook|social|8|12|2|4
+Instagram|social|9|13|3|4
+TikTok|social|7|12|2|4
+Snapchat|social|8|12|2|4
+X (Twitter)|social|8|12|2|3
+YouTube|video|8|13|2|4
+YouTube Music|music|8|12|2|3
+Spotify|music|7|12|2|3
+Netflix|video|8|13|2|4
+Shahid|video|7|12|2|3
+Anghami|music|7|11|2|3
+VLC|video|5|11|1|2
+Google Chrome|tools|8|13|2|4
+Google Translate|tools|8|12|2|3
+Google Maps|maps|8|13|2|4
+Waze|maps|8|12|2|3
+Gmail|work|8|13|2|3
+Google Drive|work|8|13|2|3
+Google Meet|work|8|13|2|4
+Google Classroom|learn|8|12|2|3
+Zoom|work|7|12|2|4
+Microsoft Teams|work|8|12|3|4
+Microsoft Word|work|8|12|3|4
+Microsoft Excel|work|8|12|3|4
+WPS Office|work|6|11|2|3
+Adobe Acrobat Reader|work|8|12|2|4
+Notion|work|8|12|3|4
+Google Photos|photo|8|13|2|4
+Adobe Lightroom|photo|9|13|4|6
+Adobe Photoshop Express|photo|8|12|3|4
+CapCut|photo|8|13|4|6
+InShot|photo|6|11|2|4
+Canva|photo|8|12|3|4
+Snapseed|photo|8|12|2|3
+PicsArt|photo|8|12|3|4
+Duolingo|learn|8|12|2|3
+Khan Academy|learn|8|12|2|3
+ChatGPT|ai|8|13|3|6
+Google Gemini|ai|10|14|4|8
+Uber|ride|8|12|2|4
+inDrive|ride|7|12|2|3
+Careem|ride|8|12|2|3
+Talabat|shop|8|12|2|3
+Noon|shop|8|12|2|3
+Amazon Shopping|shop|8|12|2|3
+PayPal|pay|8|12|2|3
+InstaPay|pay|8|12|2|3
+Fawry|pay|8|12|2|3
+`;
+    function parseAndroid(type, raw) {
+      return raw.trim().split("\n").map(line => {
+        const [name,cat,min,rec,ram,recRam] = line.trim().split("|");
+        return {name,type,cat,min:Number(min),rec:Number(rec),ram:Number(ram),recRam:Number(recRam)};
+      });
+    }
+    const ANDROID_ITEMS = [...parseAndroid("game",ANDROID_GAMES_RAW), ...parseAndroid("app",ANDROID_APPS_RAW)];
+    let androidPage = 1;
+    function renderAndroid() {
+      const query = $("android-search").value.trim().toLocaleLowerCase();
+      const type = $("android-type").value;
+      $("android-search").placeholder = lang === "ar" ? "مثال: PUBG, WhatsApp..." : "Try PUBG, WhatsApp...";
+      const all = ANDROID_ITEMS.filter(item => (type === "all" || item.type === type) && item.name.toLocaleLowerCase().includes(query));
+      const items = all.slice(0, androidPage * CATALOG_PAGE_SIZE);
+      $("android-count").textContent = text(`${all.length} نتيجة`, `${all.length} results`);
+      if (!items.length) {
+        $("android-grid").innerHTML = `<p class="empty">${escapeHtml(text("لا توجد نتائج مطابقة. جرّب تغيير البحث أو نوع المحتوى.","No results. Try changing your search or content type."))}</p>`;
+        $("android-more").replaceChildren();
+        return;
+      }
+      $("android-grid").innerHTML = items.map((item,index) => {
+        const cat = ANDROID_CATS[item.cat] || ["",""];
+        return `<article class="app-card" style="animation-delay:${Math.min(index,16) * 18}ms">
+          <span class="card-top"><span><span class="card-title">${escapeHtml(item.name)}</span><br><span class="card-meta">${escapeHtml(item.type === "game" ? text("لعبة","Game") : text("تطبيق","App"))} · ${escapeHtml(lang === "ar" ? cat[0] : cat[1])}</span></span><span class="badge platform">Android</span></span>
+          <span class="card-score"><span>${escapeHtml(text("أقل إصدار أندرويد","Minimum Android"))}</span><strong>Android ${item.min}+</strong></span>
+          <span class="card-score"><span>${escapeHtml(text("أقل رامات","Minimum RAM"))}</span><strong>${item.ram} GB</strong></span>
+          ${phoneRow(item,"android-ver","android-myram")}
+          <span class="hint">${escapeHtml(text("الأفضل: ","Best: "))}Android ${item.rec}+ · ${item.recRam} GB RAM</span>
+        </article>`;
+      }).join("");
+      $("android-more").innerHTML = items.length < all.length
+        ? `<button type="button" class="btn" data-android-more>${escapeHtml(text("عرض المزيد","Show more"))} (${items.length}/${all.length})</button>`
+        : "";
+    }
+    const IOS_GAMES_RAW = `
+Genshin Impact|rpg|15|18|3|6
+Honkai: Star Rail|rpg|15|18|4|6
+Wuthering Waves|rpg|16|18|4|8
+Zenless Zone Zero|action|16|18|4|8
+Honkai Impact 3rd|action|14|17|3|6
+Diablo Immortal|rpg|15|18|4|6
+Call of Duty: Mobile|shooter|14|17|3|6
+PUBG MOBILE|br|14|17|3|6
+Free Fire|br|13|17|2|4
+Free Fire MAX|br|13|17|3|4
+Standoff 2|shooter|13|17|2|4
+Critical Ops|shooter|13|17|2|4
+Sniper 3D|shooter|12|16|2|3
+Minecraft|sandbox|15|18|2|4
+Roblox|sandbox|15|18|2|4
+Terraria|sandbox|14|17|2|3
+Stardew Valley|sim|15|17|2|3
+Hay Day|sim|13|16|2|3
+Among Us|social|13|17|2|3
+Clash of Clans|strategy|13|17|2|3
+Clash Royale|strategy|13|17|2|3
+Rise of Kingdoms|strategy|13|16|2|4
+Lords Mobile|strategy|12|16|2|3
+Plants vs. Zombies 2|strategy|12|16|2|3
+Brawl Stars|action|13|17|2|4
+Subway Surfers|arcade|13|16|2|3
+Temple Run 2|arcade|12|16|2|3
+Geometry Dash|arcade|12|16|2|3
+Candy Crush Saga|puzzle|13|17|2|3
+Royal Match|puzzle|13|17|2|3
+Mobile Legends: Bang Bang|moba|13|17|2|4
+League of Legends: Wild Rift|moba|14|17|3|4
+Pokémon UNITE|moba|14|17|3|4
+Pokémon GO|ar|16|18|3|4
+Asphalt 9: Legends|racing|14|17|3|6
+Real Racing 3|racing|13|17|2|4
+CarX Street|racing|14|17|3|6
+Hill Climb Racing 2|racing|12|16|2|3
+Hearthstone|card|14|17|3|4
+Marvel Snap|card|14|17|3|4
+Raid: Shadow Legends|rpg|13|17|3|4
+Summoners War|rpg|13|16|2|3
+Black Desert Mobile|rpg|15|18|4|6
+Mortal Kombat|fighting|13|17|3|4
+Shadow Fight 3|fighting|13|17|2|4
+8 Ball Pool|sports|13|17|2|3
+eFootball|sports|14|17|3|4
+EA SPORTS FC Mobile|sports|14|17|3|4
+Dream League Soccer|sports|13|17|2|3
+Ludo King|board|13|17|2|3
+`;
+    const IOS_APPS_RAW = `
+WhatsApp|msg|15|18|2|3
+Telegram|msg|15|18|2|3
+Messenger|msg|15|18|3|3
+Facebook|social|15|18|3|4
+Instagram|social|15|18|3|4
+TikTok|social|14|18|3|4
+Snapchat|social|15|18|3|4
+X (Twitter)|social|15|18|3|4
+YouTube|video|16|18|3|4
+YouTube Music|music|16|18|3|4
+Spotify|music|16|18|3|4
+Netflix|video|17|18|3|4
+Shahid|video|15|18|3|4
+Anghami|music|15|18|2|3
+VLC|video|12|17|2|3
+Google Chrome|tools|17|18|3|4
+Google Translate|tools|16|18|3|4
+Google Maps|maps|16|18|3|4
+Waze|maps|15|18|3|4
+Gmail|work|16|18|3|4
+Google Drive|work|16|18|3|4
+Google Meet|work|16|18|3|4
+Zoom|work|15|18|3|4
+Microsoft Teams|work|16|18|3|4
+Microsoft Word|work|16|18|3|4
+Microsoft Excel|work|16|18|3|4
+WPS Office|work|13|17|2|4
+Adobe Acrobat Reader|work|16|18|3|4
+Notion|work|16|18|3|4
+Google Photos|photo|16|18|3|4
+Adobe Lightroom|photo|16|18|4|6
+Adobe Photoshop Express|photo|16|18|3|4
+CapCut|photo|15|18|4|6
+InShot|photo|14|18|3|4
+Canva|photo|16|18|3|4
+Snapseed|photo|15|17|2|3
+PicsArt|photo|15|18|3|4
+Duolingo|learn|16|18|3|4
+Khan Academy|learn|16|18|3|4
+ChatGPT|ai|17|18|4|6
+Google Gemini|ai|17|18|4|8
+Uber|ride|16|18|3|4
+inDrive|ride|15|18|2|4
+Careem|ride|15|18|3|4
+Talabat|shop|15|18|3|4
+Noon|shop|15|18|3|4
+Amazon Shopping|shop|16|18|3|4
+PayPal|pay|16|18|3|4
+InstaPay|pay|15|18|3|4
+Fawry|pay|15|18|3|4
+`;
+    const IOS_ITEMS = [...parseAndroid("game",IOS_GAMES_RAW), ...parseAndroid("app",IOS_APPS_RAW)];
+    let iosPage = 1;
+    function renderIos() {
+      const query = $("ios-search").value.trim().toLocaleLowerCase();
+      const type = $("ios-type").value;
+      $("ios-search").placeholder = lang === "ar" ? "مثال: Genshin, WhatsApp..." : "Try Genshin, WhatsApp...";
+      const all = IOS_ITEMS.filter(item => (type === "all" || item.type === type) && item.name.toLocaleLowerCase().includes(query));
+      const items = all.slice(0, iosPage * CATALOG_PAGE_SIZE);
+      $("ios-count").textContent = text(`${all.length} نتيجة`, `${all.length} results`);
+      if (!items.length) {
+        $("ios-grid").innerHTML = `<p class="empty">${escapeHtml(text("لا توجد نتائج مطابقة. جرّب تغيير البحث أو نوع المحتوى.","No results. Try changing your search or content type."))}</p>`;
+        $("ios-more").replaceChildren();
+        return;
+      }
+      $("ios-grid").innerHTML = items.map((item,index) => {
+        const cat = ANDROID_CATS[item.cat] || ["",""];
+        return `<article class="app-card" style="animation-delay:${Math.min(index,16) * 18}ms">
+          <span class="card-top"><span><span class="card-title">${escapeHtml(item.name)}</span><br><span class="card-meta">${escapeHtml(item.type === "game" ? text("لعبة","Game") : text("تطبيق","App"))} · ${escapeHtml(lang === "ar" ? cat[0] : cat[1])}</span></span><span class="badge platform">iOS</span></span>
+          <span class="card-score"><span>${escapeHtml(text("أقل إصدار iOS","Minimum iOS"))}</span><strong>iOS ${item.min}+</strong></span>
+          <span class="card-score"><span>${escapeHtml(text("أقل رامات","Minimum RAM"))}</span><strong>${item.ram} GB</strong></span>
+          ${phoneRow(item,"ios-ver","ios-myram")}
+          <span class="hint">${escapeHtml(text("الأفضل: ","Best: "))}iOS ${item.rec}+ · ${item.recRam} GB RAM</span>
+        </article>`;
+      }).join("");
+      $("ios-more").innerHTML = items.length < all.length
+        ? `<button type="button" class="btn" data-ios-more>${escapeHtml(text("عرض المزيد","Show more"))} (${items.length}/${all.length})</button>`
+        : "";
+    }
+    const PRICE_CPU = {"i5-4460":25,"i7-4770":40,"i7-4790k":55,"i5-6500":35,"i7-7700k":70,"i5-8400":60,"i7-9700k":110,"i5-10400f":90,"i7-10700k":150,"i5-11400f":110,"i9-11900k":200,"i3-12100f":95,"i5-12400f":140,"i7-12700k":230,"i5-13600k":300,"i7-13700k":380,"i5-14600k":290,"i7-14700k":400,"i9-14900k":550,"r5-1600":40,"r7-1700x":60,"r5-2600":55,"r5-3600":85,"r7-3700x":110,"r5-5600x":130,"r7-5800x3d":300,"r5-7600x":220,"r7-7700x":290,"r7-7800x3d":400,"r9-7950x":520};
+    const PRICE_GPU = {"gtx-960":45,"gtx-970":65,"gtx-1050ti":70,"rx-570":55,"rx-580":70,"gtx-1650":95,"gtx-1060":80,"gtx-1660s":120,"gtx-1070":110,"gtx-1080ti":190,"rx-5600xt":110,"rtx-2060":130,"rtx-3050":170,"rx-6600":180,"rx-5700xt":150,"rtx-2070s":190,"rtx-3060":210,"rx-7600":260,"rtx-4060":300,"rtx-3060ti":260,"rx-6700xt":290,"rtx-3070":290,"rx-7700xt":420,"rtx-3080":380,"rtx-4070":550,"rx-6800xt":420,"rx-7800xt":500,"rtx-4070ts":800,"rtx-4080":1000,"rx-7900xtx":850,"rtx-4090":1800};
+    const PRICE_RAM = {8:30,16:55,32:100,64:200};
+    function detectRig() {
+      const found = [];
+      const threads = navigator.hardwareConcurrency;
+      if (threads) {
+        const row = [[32,"r9-7950x"],[24,"i7-14700k"],[20,"i7-13700k"],[16,"r7-5800x3d"],[12,"r5-5600x"],[8,"i7-9700k"],[6,"i5-8400"],[0,"i5-6500"]].find(item => threads >= item[0]);
+        $("cpu").value = row[1];
+        found.push(`${text("المعالج","CPU")}: ${threads} ${text("خيط","threads")} ≈ ${CPUS.find(item => item.id === row[1]).name}`);
+      }
+      if (navigator.deviceMemory) {
+        $("ram").value = navigator.deviceMemory >= 8 ? "16" : "8";
+        found.push(`RAM: ${navigator.deviceMemory >= 8 ? "8+" : navigator.deviceMemory} GB`);
+      }
+      const side = Math.max(screen.width,screen.height) * (window.devicePixelRatio || 1);
+      $("resolution").value = side >= 3200 ? "4k" : side >= 2400 ? "1440p" : "1080p";
+      found.push(`${text("الدقة","Resolution")}: ${$("resolution").selectedOptions[0].textContent}`);
+      let renderer = "";
+      try {
+        const gl = document.createElement("canvas").getContext("webgl");
+        const ext = gl && gl.getExtension("WEBGL_debug_renderer_info");
+        renderer = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "";
+      } catch (error) { renderer = ""; }
+      const norm = value => value.toLowerCase().replace(/[^a-z0-9]/g,"");
+      const flat = norm(renderer);
+      const key = gpu => norm(gpu.name.replace(/\s*\(.*$/,"").replace(/^(NVIDIA|AMD Radeon)\s+/,""));
+      let match = GPUS.filter(gpu => !/Integrated/.test(gpu.name) && flat.includes(key(gpu))).sort((a,b) => key(b).length - key(a).length)[0];
+      if (!match && /intel/i.test(renderer)) match = GPUS.find(gpu => gpu.id === "uhd-630");
+      if (!match && /radeon\(tm\) graphics|vega/i.test(renderer)) match = GPUS.find(gpu => gpu.id === "vega-8");
+      if (match) {
+        $("gpu").value = match.id;
+        found.push(`${text("كرت الشاشة","GPU")}: ${match.name}`);
+      } else {
+        found.push(text("كرت الشاشة: لم يتم التعرف عليه، اختره يدوياً","GPU: not recognized, pick it manually"));
+      }
+      syncRig();
+      const msg = $("detect-msg");
+      msg.hidden = false;
+      msg.textContent = `${text("تم الكشف:","Detected:")} ${found.join(" · ")}. ${text("المتصفح لا يكشف اسم المعالج، لذلك قدّرناه من عدد الخيوط، وقد تكون الرامات مقرّبة؛ عدّلهما يدوياً إن لزم.","Browsers do not expose the CPU model, so it is estimated from thread count, and RAM may be rounded; adjust them manually if needed.")}`;
+    }
+    function phoneRow(item, verId, ramId) {
+      const v = Number($(verId).value) || 0, r = Number($(ramId).value) || 0;
+      if (!v && !r) return "";
+      if (verId === "android-ver" && (!v || !r)) {
+        return `<span class="card-score"><span>${escapeHtml(text("فحص Android والرامات","Android/RAM check"))}</span><strong class="rating average">${escapeHtml(text("بيانات ناقصة","Incomplete"))}</strong></span>`;
+      }
+      const lowV = v && v < item.min, lowR = r && r < item.ram;
+      let cls = "excellent", label = text("🟢 ممتاز","🟢 Excellent");
+      if (lowV || lowR) {
+        cls = "poor";
+        label = `${text("🔴 غير مدعوم","🔴 Not supported")} (${[lowV ? text("الإصدار","version") : "", lowR ? "RAM" : ""].filter(Boolean).join(" + ")})`;
+      } else if ((v && v < item.rec) || (r && r < item.recRam)) {
+        cls = "average";
+        label = text("🟡 يعمل بحدود","🟡 Runs, limited");
+      }
+      return `<span class="card-score"><span>${escapeHtml(text("التوافق مع هاتفك","Your phone"))}</span><strong class="rating ${cls}">${escapeHtml(label)}</strong></span>`;
+    }
+    function bestUpgrade(app, budget) {
+      const cpu = currentCpu(), gpu = currentGpu();
+      const cpus = [{id:rig.cpu,price:0}, ...CPUS.filter(item => PRICE_CPU[item.id] && item.score > cpu.score).map(item => ({id:item.id,price:PRICE_CPU[item.id]}))];
+      const gpus = [{id:rig.gpu,price:0}, ...GPUS.filter(item => PRICE_GPU[item.id] && item.score > gpu.score).map(item => ({id:item.id,price:PRICE_GPU[item.id]}))];
+      const rams = [{v:Number(rig.ram),price:0}, ...[8,16,32,64].filter(v => v > rig.ram).map(v => ({v,price:PRICE_RAM[v]}))];
+      let best = null;
+      cpus.forEach(c => gpus.forEach(g => rams.forEach(r => {
+        const cost = c.price + g.price + r.price;
+        if (cost > budget) return;
+        const res = evaluate(app, {cpu:c.id,gpu:g.id,ram:r.v,resolution:rig.resolution});
+        if (!best || res.score > best.res.score || (res.score === best.res.score && cost < best.cost)) best = {c:c.id,g:g.id,r:r.v,cost,res};
+      })));
+      return best;
+    }
+    function renderUpgrade() {
+      const app = appById($("upgrade-title").value);
+      if (!app) return;
+      const budget = Math.max(0, Number($("upgrade-budget").value) || 0);
+      const before = evaluate(app, rig), best = bestUpgrade(app, budget);
+      const metric = result => app.type === "game" ? `${result.fps} ${text("إطار/ث","FPS")}` : `${result.score}%`;
+      const card = (title, result) => `<section class="compare-card"><h3>${escapeHtml(title)}</h3><div class="compare-score">${result.score}%</div><p>${escapeHtml(text("أداء PC تقديري، غير مختبر","Estimated PC performance, not benchmarked"))}: <strong>${escapeHtml(metric(result))}</strong></p><div class="meter"><span style="width:${result.score}%"></span></div><p class="muted" style="margin:10px 0 0">${escapeHtml(limitingNote(result))} (${result.bottleneckPct}%)</p><p class="estimate-note">${escapeHtml(scoreMeaning())} ${escapeHtml(platformNote(app))}</p></section>`;
+      const parts = [];
+      if (best && best.res.score > before.score) {
+        if (best.c !== rig.cpu) parts.push([text("المعالج","CPU"), `${currentCpu().name} → ${CPUS.find(item => item.id === best.c).name}`, PRICE_CPU[best.c]]);
+        if (best.g !== rig.gpu) parts.push([text("كرت الشاشة","GPU"), `${currentGpu().name} → ${GPUS.find(item => item.id === best.g).name}`, PRICE_GPU[best.g]]);
+        if (best.r !== Number(rig.ram)) parts.push(["RAM", `${rig.ram} GB → ${best.r} GB`, PRICE_RAM[best.r]]);
+      }
+      if (!parts.length) {
+        $("upgrade-results").innerHTML = card(text("جهازك الحالي","Your current rig"), before);
+        $("upgrade-summary").textContent = before.score >= 95
+          ? text("جهازك قوي بالفعل لهذا العنوان، ولا حاجة لترقية.","Your rig is already strong for this title; no upgrade needed.")
+          : text("هذه الميزانية لا تكفي لترقية تحسّن الأداء. جرّب ميزانية أكبر.","This budget cannot buy an upgrade that improves performance. Try a larger budget.");
+        $("upgrade-changes").replaceChildren();
+        return;
+      }
+      $("upgrade-results").innerHTML = card(text("جهازك الحالي","Your current rig"), before) + card(text("بعد الترقية المقترحة","After suggested upgrade"), best.res);
+      $("upgrade-summary").textContent = `${app.name} — ${text("تكلفة الترقية","Upgrade cost")} $${best.cost} · ${text("المتبقي من الميزانية","Budget left")} $${budget - best.cost} · ${text("التحسّن","Gain")} +${best.res.score - before.score}%`;
+      $("upgrade-changes").innerHTML = `<section class="detail-box" style="margin-top:14px"><h3>${escapeHtml(text("القطع المقترح تغييرها","Suggested parts to change"))}</h3><table class="spec-table"><thead><tr><th>${escapeHtml(text("القطعة","Part"))}</th><th>${escapeHtml(text("التغيير","Change"))}</th><th>${escapeHtml(text("السعر التقريبي","Approx. price"))}</th></tr></thead><tbody>${parts.map(row => `<tr><td>${escapeHtml(row[0])}</td><td>${escapeHtml(row[1])}</td><td>$${row[2]}</td></tr>`).join("")}</tbody></table></section>`;
+    }
+    function renderExplain() {
+      const app = appById($("explain-title").value);
+      if (!app) return;
+      const r = evaluate(app, rig), cpu = currentCpu(), gpu = currentGpu();
+      const isGame = app.type === "game";
+      const resFactor = isGame ? (rig.resolution === "4k" ? 1.75 : rig.resolution === "1440p" ? 1.3 : 1) : 1;
+      const needVram = app.vram * (isGame && rig.resolution === "4k" ? 1.4 : 1);
+      const rows = [
+        [text("المعالج","CPU"), cpu.score, app.cpu, r.cpuPct],
+        [text("كرت الشاشة","GPU"), gpu.score, Math.round(app.gpu * resFactor * 10) / 10, r.gpuPct],
+        ["VRAM", `${gpu.vram} GB`, `${needVram} GB`, r.vramPct],
+        ["RAM", `${rig.ram} GB`, `${app.ram} GB`, r.ramPct]
+      ];
+      const pcts = rows.map(row => row[3]);
+      const min = Math.min(...pcts), avg = pcts.reduce((sum,value) => sum + value, 0) / 4;
+      const raw = min * .55 + avg * .45;
+      $("explain-box").innerHTML = `<h3>${escapeHtml(app.name)}</h3>
+        <table class="spec-table"><thead><tr><th>${escapeHtml(text("المكوّن","Component"))}</th><th>${escapeHtml(text("جهازك","Your rig"))}</th><th>${escapeHtml(text("المطلوب","Needed"))}</th><th>${escapeHtml(text("النسبة","Ratio"))}</th></tr></thead><tbody>${rows.map(row => `<tr><td>${escapeHtml(row[0])}</td><td>${escapeHtml(row[1])}</td><td>${escapeHtml(row[2])}</td><td>${row[3]}%</td></tr>`).join("")}</tbody></table>
+        <p style="margin:12px 0 0">${escapeHtml(text("أضعف نسبة","Weakest ratio"))} = <strong>${min}%</strong> · ${escapeHtml(text("المتوسط","Average"))} = <strong>${avg.toFixed(1)}%</strong></p>
+        <p style="margin:6px 0 0" dir="ltr">${min} × 0.55 + ${avg.toFixed(1)} × 0.45 = ${raw.toFixed(1)} → <strong class="rating ${r.rating}">${r.score}%</strong></p>
+        ${isGame ? `<p style="margin:6px 0 0" dir="ltr">FPS: ${app.fps} × ${(r.fps / app.fps).toFixed(2)} ≈ <strong>${r.fps}</strong></p>` : ""}`;
+    }
+    const PSU_CPU_W = {"i5-4460":84,"i7-4770":84,"i7-4790k":88,"i5-6500":65,"i7-7700k":91,"i5-8400":65,"i7-9700k":120,"i5-10400f":134,"i7-10700k":229,"i5-11400f":154,"i9-11900k":250,"i3-12100f":89,"i5-12400f":117,"i7-12700k":190,"i5-13600k":181,"i7-13700k":253,"i5-14600k":181,"i7-14700k":253,"i9-14900k":253,"r5-1600":70,"r7-1700x":100,"r5-2600":70,"r5-3600":88,"r7-3700x":88,"r5-5600x":76,"r7-5800x3d":142,"r5-7600x":142,"r7-7700x":142,"r7-7800x3d":120,"r9-7950x":230};
+    const PSU_GPU_W = {"uhd-630":0,"vega-8":0,"gtx-960":120,"gtx-970":145,"gtx-1050ti":75,"rx-570":150,"rx-580":185,"gtx-1650":75,"gtx-1060":120,"gtx-1660s":125,"gtx-1070":150,"gtx-1080ti":250,"rx-5600xt":150,"rtx-2060":160,"rtx-3050":130,"rx-6600":132,"rx-5700xt":225,"rtx-2070s":215,"rtx-3060":170,"rx-7600":165,"rtx-4060":115,"rtx-3060ti":200,"rx-6700xt":230,"rtx-3070":220,"rx-7700xt":245,"rtx-3080":320,"rtx-4070":200,"rx-6800xt":300,"rx-7800xt":263,"rtx-4070ts":285,"rtx-4080":320,"rx-7900xtx":355,"rtx-4090":450};
+    const PSU_SIZES = [450,550,650,750,850,1000,1200,1600];
+    function renderPsu() {
+      const cpu = currentCpu(), gpu = currentGpu();
+      const cpuW = PSU_CPU_W[cpu.id] || 100, gpuW = PSU_GPU_W[gpu.id] || 0;
+      const ramW = Math.round(Number(rig.ram) / 8 * 5), driveW = Number($("psu-drives").value) * 6, baseW = 50;
+      const total = cpuW + gpuW + ramW + driveW + baseW;
+      const need = total * (1 + Number($("psu-margin").value) / 100);
+      const rec = PSU_SIZES.find(size => size >= need) || 1600;
+      const load = Math.min(100, Math.round(total / rec * 100));
+      const owned = Number($("psu-owned").value) || 0;
+      let ownedHtml = "";
+      if (owned) {
+        const ratio = total / owned;
+        const cls = ratio <= .8 ? "excellent" : ratio <= 1 ? "average" : "poor";
+        const label = ratio <= .8 ? text(`🟢 باورك الحالي (${owned}W) كافٍ`,`🟢 Your current PSU (${owned}W) is enough`) : ratio <= 1 ? text(`🟡 باورك الحالي (${owned}W) على الحافة، والأفضل ترقيته`,`🟡 Your current PSU (${owned}W) is borderline; upgrading is better`) : text(`🔴 باورك الحالي (${owned}W) لا يكفي`,`🔴 Your current PSU (${owned}W) is not enough`);
+        ownedHtml = `<p style="margin:10px 0 0"><strong class="rating ${cls}">${escapeHtml(label)}</strong></p>`;
+      }
+      const rows = [
+        [`${text("المعالج","CPU")}: ${cpu.name}`, cpuW],
+        [`${text("كرت الشاشة","GPU")}: ${gpu.name}`, gpuW],
+        [`RAM ${rig.ram} GB`, ramW],
+        [text("وحدات التخزين","Storage drives"), driveW],
+        [text("اللوحة الأم والمراوح وباقي الملحقات","Motherboard, fans and other parts"), baseW]
+      ];
+      $("psu-results").innerHTML = `<section class="compare-card"><h3>${escapeHtml(text("الباور المقترح","Suggested PSU"))}</h3><div class="compare-score">${rec}W${need > 1600 ? "+" : ""}</div><p>${escapeHtml(text("أقصى استهلاك مقدّر","Estimated peak draw"))}: <strong>${total}W</strong> · ${escapeHtml(text("الحِمل على الباور المقترح","Load on suggested PSU"))}: <strong>${load}%</strong></p><div class="meter"><span style="width:${load}%"></span></div><p class="muted" style="margin:10px 0 0">${escapeHtml(text("يفضّل أن يبقى الحِمل بين 50% و80% من قدرة الباور للكفاءة وعمر أطول.","Keeping the load between 50% and 80% of the PSU rating is best for efficiency and lifespan."))}</p>${ownedHtml}</section>
+        <section class="detail-box"><h3>${escapeHtml(text("تفصيل الاستهلاك","Power breakdown"))}</h3><table class="spec-table"><thead><tr><th>${escapeHtml(text("المكوّن","Component"))}</th><th>${escapeHtml(text("الواط","Watts"))}</th></tr></thead><tbody>${rows.map(row => `<tr><td>${escapeHtml(row[0])}</td><td>${row[1] ? row[1] + "W" : escapeHtml(text("مدمج","Integrated"))}</td></tr>`).join("")}<tr><td><strong>${escapeHtml(text("الإجمالي","Total"))}</strong></td><td><strong>${total}W</strong></td></tr></tbody></table><p class="muted" style="margin:10px 0 0">${escapeHtml(text("الباور المقترح = الإجمالي + هامش الأمان، مقرّباً لأقرب حجم قياسي.","Suggested PSU = total + safety margin, rounded up to the next standard size."))}</p></section>`;
+    }
+    function enterApp() {
+      $("welcome").hidden = true;
+      $("application").hidden = false;
+      initControls();
+      applyLanguage();
+      renderSaved();
+    }
+    $("enter-button").addEventListener("click",enterApp);
+    $("back-to-welcome").addEventListener("click",() => { $("welcome").hidden = false; });
+    document.querySelectorAll("[data-language-toggle]").forEach(button => button.addEventListener("click",() => {
+      lang = lang === "ar" ? "en" : "ar";
+      localStorage.setItem(STORAGE_KEYS.lang,lang);
+      applyLanguage();
+    }));
+    document.querySelectorAll(".tab").forEach(button => button.addEventListener("click",() => activateTab(button.dataset.tab)));
+    ["cpu","gpu","ram","resolution"].forEach(id => $(id).addEventListener("change",syncRig));
+    $("reset-rig").addEventListener("click",() => {
+      rig = {...DEFAULT_RIG};
+      $("cpu").value = rig.cpu; $("gpu").value = rig.gpu; $("ram").value = String(rig.ram); $("resolution").value = rig.resolution;
+      syncRig();
+    });
+    ["search","category","platform-filter"].forEach(id => $(id).addEventListener(id === "search" ? "input" : "change",() => {
+      catalogPage = 1;
+      renderCatalog();
+    }));
+    $("catalog-grid").addEventListener("click",event => {
+      const button = event.target.closest("[data-open-detail]");
+      if (button) renderDetail(button.dataset.openDetail);
+    });
+    $("catalog-more").addEventListener("click",event => {
+      const browse = event.target.closest("[data-browse-all]");
+      const preview = event.target.closest("[data-catalog-preview]");
+      const pageButton = event.target.closest("[data-catalog-page]");
+      if (!browse && !preview && !pageButton) return;
+      if (browse) { catalogBrowseAll = true; catalogPage = 1; }
+      if (preview) { catalogBrowseAll = false; catalogPage = 1; }
+      if (pageButton) catalogPage += Number(pageButton.dataset.catalogPage);
+      renderCatalog();
+      $("tab-catalog").scrollIntoView({block:"start"});
+      const first = $("catalog-grid").querySelector("button");
+      if (first) first.focus({preventScroll:true});
+    });
+    $("compare-title").addEventListener("change",renderComparison);
+    ["compare-cpu-a","compare-gpu-a","compare-ram-a","compare-res-a",
+      "compare-cpu-b","compare-gpu-b","compare-ram-b","compare-res-b"].forEach(id => {
+      $(id).addEventListener("change",renderComparison);
+    });
+    ["compare-name-a","compare-name-b"].forEach(id => $(id).addEventListener("input",renderComparison));
+    $("save-profile").addEventListener("click",saveProfile);
+    $("profile-name").addEventListener("input",() => $("profile-name").setCustomValidity(""));
+    $("saved-list").addEventListener("click",event => {
+      const deleteButton = event.target.closest("[data-delete-profile]");
+      const loadButton = event.target.closest("[data-load-profile]");
+      if (deleteButton) {
+        const profiles = savedProfiles();
+        profiles.splice(Number(deleteButton.dataset.deleteProfile),1);
+        localStorage.setItem(STORAGE_KEYS.saved,JSON.stringify(profiles));
+        renderSaved();
+      }
+      if (loadButton) loadProfile(Number(loadButton.dataset.loadProfile));
+    });
+    ["android-search","android-type"].forEach(id => $(id).addEventListener(id === "android-search" ? "input" : "change",() => {
+      androidPage = 1;
+      renderAndroid();
+    }));
+    $("android-more").addEventListener("click",event => {
+      if (event.target.closest("[data-android-more]")) {
+        androidPage += 1;
+        renderAndroid();
+      }
+    });
+    ["ios-search","ios-type"].forEach(id => $(id).addEventListener(id === "ios-search" ? "input" : "change",() => {
+      iosPage = 1;
+      renderIos();
+    }));
+    $("ios-more").addEventListener("click",event => {
+      if (event.target.closest("[data-ios-more]")) {
+        iosPage += 1;
+        renderIos();
+      }
+    });
+    $("phone-os-chips").addEventListener("click",event => {
+      const chip = event.target.closest("[data-phone-os]");
+      if (!chip) return;
+      document.querySelectorAll("[data-phone-os]").forEach(item => item.classList.toggle("active",item === chip));
+      $("phone-android").hidden = chip.dataset.phoneOs !== "android";
+      $("phone-ios").hidden = chip.dataset.phoneOs !== "ios";
+    });
+    $("detect-rig").addEventListener("click",detectRig);
+    ["upgrade-title","upgrade-budget"].forEach(id => $(id).addEventListener(id === "upgrade-budget" ? "input" : "change",renderUpgrade));
+    ["android-ver","android-myram"].forEach(id => $(id).addEventListener("change",renderAndroid));
+    ["ios-ver","ios-myram"].forEach(id => $(id).addEventListener("change",renderIos));
+    $("explain-title").addEventListener("change",renderExplain);
+    ["psu-drives","psu-margin","psu-owned"].forEach(id => $(id).addEventListener("change",renderPsu));
+    document.querySelectorAll("[data-more-section]").forEach(chip => chip.addEventListener("click",() => {
+      document.querySelectorAll("[data-more-section]").forEach(item => item.classList.toggle("active",item === chip));
+      const phones = chip.dataset.moreSection === "phones";
+      $("more-phones").hidden = !phones;
+      $("more-psu").hidden = phones;
+      $("android-count").hidden = !phones;
+      if (!phones) renderPsu();
+    }));
+    $("detail-dialog").addEventListener("click",event => {
+      if (event.target === $("detail-dialog")) $("detail-dialog").close();
+    });
+  
+try{
+const KEY_EX="codelaunch-extras-v1",BOARD=130;
+document.head.insertAdjacentHTML("beforeend","<style>.compat-note{margin-top:14px;padding:12px;border-inline-start:3px solid var(--yellow);border-radius:6px;background:#171b29;font-size:.9rem}.compat-note p{margin:4px 0}#transfer-box{width:100%;min-height:90px;margin-top:8px;padding:8px;border:1px solid #3a4760;border-radius:8px;background:#0c111c;color:var(--text);font:.8rem Consolas,monospace}</style>");
+/* 1) extra factors: storage + upscaling */
+const _ev=evaluate;
+let EXTRAS=Object.assign({storage:"ssd",upscale:"off"},readStored(KEY_EX,{}));
+if(!["ssd","hdd"].includes(EXTRAS.storage))EXTRAS.storage="ssd";
+if(!["on","off"].includes(EXTRAS.upscale))EXTRAS.upscale="off";
+evaluate=function(app,config){
+  const a=(app.type==="game"&&EXTRAS.upscale==="on")?Object.assign({},app,{gpu:app.gpu*0.78}):app;
+  const r=_ev(a,config);
+  if(EXTRAS.storage==="hdd"){r.score=Math.max(8,r.score-(app.type==="game"?4:8));r.rating=r.score>=88?"excellent":r.score>=68?"good":r.score>=45?"average":"poor";}
+  return r;
+};
+const rigBox=$("resolution").closest(".field").parentElement;
+rigBox.insertAdjacentHTML("beforeend",'<div class="field"><label for="storage" data-ar="نوع التخزين" data-en="Storage type">نوع التخزين</label><select id="storage"><option value="ssd">SSD</option><option value="hdd">HDD</option></select></div><div class="field"><label for="upscale" data-ar="DLSS / FSR (ألعاب)" data-en="DLSS / FSR (games)">DLSS / FSR (ألعاب)</label><select id="upscale"><option value="off" data-ar="مغلق" data-en="Off">مغلق</option><option value="on" data-ar="مفعّل" data-en="On">مفعّل</option></select></div>');
+["storage","upscale"].forEach(id=>{$(id).value=EXTRAS[id];$(id).addEventListener("change",()=>{EXTRAS[id]=$(id).value;localStorage.setItem(KEY_EX,JSON.stringify(EXTRAS));syncRig();$("resolution").dispatchEvent(new Event("change",{bubbles:true}));});});
+/* 2) socket-aware upgrades + editable prices + PSU note */
+function socketOf(id){let m=id.match(/^i[3579]-(\d+)/);if(m){const d=m[1],g=d.length>=5?+d.slice(0,2):+d[0];return g<=5?"LGA1150":g<=7?"LGA1151":g<=9?"LGA1151v2":g<=11?"LGA1200":"LGA1700";}
+  m=id.match(/^r[3579]-(\d)/);return m?(+m[1]<=5?"AM4":"AM5"):null;}
+bestUpgrade=function(app,budget){
+  const cpu=currentCpu(),gpu=currentGpu(),cs=socketOf(cpu.id);
+  const cpus=[{id:rig.cpu,price:0,board:false}].concat(CPUS.filter(i=>PRICE_CPU[i.id]&&i.score>cpu.score).map(i=>{const sk=socketOf(i.id),b=!!(cs&&sk&&sk!==cs);return {id:i.id,price:PRICE_CPU[i.id]+(b?BOARD:0),board:b};}));
+  const gpus=[{id:rig.gpu,price:0}].concat(GPUS.filter(i=>PRICE_GPU[i.id]&&i.score>gpu.score).map(i=>({id:i.id,price:PRICE_GPU[i.id]})));
+  const rams=[{v:Number(rig.ram),price:0}].concat([8,16,32,64].filter(v=>v>rig.ram).map(v=>({v,price:PRICE_RAM[v]})));
+  let best=null;
+  cpus.forEach(c=>gpus.forEach(g=>rams.forEach(r=>{const cost=c.price+g.price+r.price;if(cost>budget)return;const res=evaluate(app,{cpu:c.id,gpu:g.id,ram:r.v,resolution:rig.resolution});if(!best||res.score>best.res.score||(res.score===best.res.score&&cost<best.cost))best={c:c.id,g:g.id,r:r.v,cost,res,board:c.board};})));
+  window.__lastUpgrade=best;return best;
+};
+const uc=$("upgrade-changes");
+new MutationObserver(()=>{
+  const b=window.__lastUpgrade;if(!b||!uc.firstElementChild||uc.querySelector(".compat-note"))return;
+  const cs=socketOf(rig.cpu),ns=socketOf(b.c);let h="";
+  if(b.board)h+="<p>⚠️ "+text("المعالج المقترح بسوكيت مختلف ("+cs+" ← "+ns+"): الميزانية تشمل لوحة أم تقريبية $"+BOARD+"، وغالباً ستحتاج رامات DDR جديدة.","The suggested CPU uses a different socket ("+cs+" → "+ns+"): budget includes an estimated $"+BOARD+" motherboard, and you may need new DDR RAM.")+"</p>";
+  else if(cs&&ns&&b.c!==rig.cpu)h+="<p>✅ "+text("نفس السوكيت ("+cs+")؛ يركّب غالباً على لوحتك الحالية (تحقّق من تحديث BIOS).","Same socket ("+cs+"); likely fits your current board (check BIOS support).")+"</p>";
+  const need=Math.round(((PSU_CPU_W[b.c]||100)+(PSU_GPU_W[b.g]||0)+80)*1.35),rec=PSU_SIZES.find(x=>x>=need)||1600;
+  h+="<p>🔌 "+text("الباور المقترح للتجميعة الجديدة: ","Suggested PSU for the new build: ")+"<strong>"+rec+"W</strong></p>";
+  uc.insertAdjacentHTML("beforeend",'<div class="compat-note">'+h+"</div>");
+}).observe(uc,{childList:true});
+/* 3) export / import saved configs (text-based, works without downloads) */
+$("saved-list").insertAdjacentHTML("beforebegin",'<div style="margin-bottom:14px"><div class="controls"><button id="export-profiles" class="btn" type="button" data-ar="تصدير الإعدادات" data-en="Export configs">تصدير الإعدادات</button><button id="import-profiles" class="btn" type="button" data-ar="استيراد من النص" data-en="Import from text">استيراد من النص</button></div><textarea id="transfer-box" spellcheck="false" aria-label="JSON"></textarea><p id="transfer-msg" class="muted" style="margin:6px 0 0" aria-live="polite"></p></div>');
+const tb=$("transfer-box"),tm=$("transfer-msg");
+$("export-profiles").onclick=()=>{const j=JSON.stringify(savedProfiles(),null,1);tb.value=j;tb.select();try{navigator.clipboard.writeText(j).then(()=>{tm.textContent=text("تم النسخ — احفظه في ملف نصي للرجوع إليه.","Copied — keep it in a text file.")},()=>{tm.textContent=text("انسخ النص يدوياً.","Copy the text manually.")});}catch(e){tm.textContent=text("انسخ النص يدوياً.","Copy the text manually.");}};
+$("import-profiles").onclick=()=>{const prev=localStorage.getItem(STORAGE_KEYS.saved);try{if(tb.value.length>200000)throw 0;const arr=JSON.parse(tb.value);if(!Array.isArray(arr))throw 0;const ok=arr.filter(p=>p&&typeof p==="object"&&typeof p.name==="string").map(p=>Object.assign({},p,{name:p.name.slice(0,60)}));if(!ok.length)throw 0;localStorage.setItem(STORAGE_KEYS.saved,JSON.stringify(savedProfiles().concat(ok).slice(0,30)));renderSaved();tm.textContent=text("تم استيراد "+ok.length+" إعداد.","Imported "+ok.length+" config(s).");}catch(e){if(prev!==null)localStorage.setItem(STORAGE_KEYS.saved,prev);try{renderSaved();}catch(e2){}tm.textContent=text("نص غير صالح — الصق JSON صحيحاً.","Invalid text — paste valid JSON.");}};
+/* 4) tabs accessibility: aria-controls + arrow keys */
+const tabBtns=[...document.querySelectorAll('[role="tab"]')];
+tabBtns.forEach(b=>b.setAttribute("aria-controls","tab-"+b.dataset.tab));
+document.querySelector(".tabs").addEventListener("keydown",e=>{
+  const i=tabBtns.indexOf(document.activeElement);if(i<0)return;
+  const rtl=getComputedStyle(document.documentElement).direction==="rtl";let n=null;
+  if(e.key==="ArrowRight")n=i+(rtl?-1:1);else if(e.key==="ArrowLeft")n=i+(rtl?1:-1);else if(e.key==="Home")n=0;else if(e.key==="End")n=tabBtns.length-1;
+  if(n===null)return;e.preventDefault();n=(n+tabBtns.length)%tabBtns.length;tabBtns[n].focus();tabBtns[n].click();
+});
+applyLanguage();syncRig();renderUpgrade();
+}catch(err){console.error("RigReady upgrades failed",err);}
+
+try{
+/* ===== v3: laptops, popularity, more titles, advanced Android search ===== */
+const KEY_DEV="codelaunch-device-v1",LAP=new Set(),isLap=id=>LAP.has(id);
+const key=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,"");
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+/* -- laptop parts (approximate, same 0-100 scale) -- */
+[["l-i5-1135g7","Intel Core i5-1135G7 (Laptop)",38],["l-i7-1165g7","Intel Core i7-1165G7 (Laptop)",41],["l-r5-5600h","AMD Ryzen 5 5600H (Laptop)",58],["l-r7-5800h","AMD Ryzen 7 5800H (Laptop)",66],["l-i5-12500h","Intel Core i5-12500H (Laptop)",66],["l-i5-13420h","Intel Core i5-13420H (Laptop)",68],["l-r7-6800h","AMD Ryzen 7 6800H (Laptop)",72],["l-i7-12700h","Intel Core i7-12700H (Laptop)",76],["l-u7-155h","Intel Core Ultra 7 155H (Laptop)",78],["l-r7-7840hs","AMD Ryzen 7 7840HS (Laptop)",80],["l-r7-8845hs","AMD Ryzen 7 8845HS (Laptop)",81],["l-i7-13700h","Intel Core i7-13700H (Laptop)",82],["l-r9-hx370","AMD Ryzen AI 9 HX 370 (Laptop)",88],["l-i9-13900hx","Intel Core i9-13900HX (Laptop)",94],["l-i7-14700hx","Intel Core i7-14700HX (Laptop)",94],["l-r9-7945hx","AMD Ryzen 9 7945HX (Laptop)",96],["l-i9-14900hx","Intel Core i9-14900HX (Laptop)",98]].forEach(([id,name,score])=>{LAP.add(id);CPUS.push({id,name,score});});
+[["l-iris-xe","Intel Iris Xe (Integrated, Laptop)",10,1],["l-arc-igpu","Intel Arc Graphics (Integrated, Laptop)",21,2],["l-680m","AMD Radeon 680M (Integrated, Laptop)",17,2],["l-780m","AMD Radeon 780M (Integrated, Laptop)",22,2],["gtx-1650-lap","NVIDIA GTX 1650 Laptop (4GB)",25,4],["gtx-1660ti-lap","NVIDIA GTX 1660 Ti Laptop (6GB)",38,6],["rtx-3050-lap","NVIDIA RTX 3050 Laptop (4GB)",36,4],["rtx-3060-lap","NVIDIA RTX 3060 Laptop (6GB)",52,6],["rx-6600m","AMD Radeon RX 6600M (8GB)",50,8],["rtx-4050-lap","NVIDIA RTX 4050 Laptop (6GB)",54,6],["rx-7600m","AMD Radeon RX 7600M XT (8GB)",58,8],["rtx-3070-lap","NVIDIA RTX 3070 Laptop (8GB)",62,8],["rtx-4060-lap","NVIDIA RTX 4060 Laptop (8GB)",62,8],["rtx-5060-lap","NVIDIA RTX 5060 Laptop (8GB)",70,8],["rtx-3080-lap","NVIDIA RTX 3080 Laptop (16GB)",72,16],["rtx-4070-lap","NVIDIA RTX 4070 Laptop (8GB)",72,8],["rtx-5070-lap","NVIDIA RTX 5070 Laptop (8GB)",78,8],["rtx-4080-lap","NVIDIA RTX 4080 Laptop (12GB)",84,12],["rtx-5080-lap","NVIDIA RTX 5080 Laptop (16GB)",90,16],["rtx-4090-lap","NVIDIA RTX 4090 Laptop (16GB)",92,16]].forEach(([id,name,score,vram])=>{LAP.add(id);GPUS.push({id,name,score,vram});});
+const sr=readStored(STORAGE_KEYS.rig,{});if(CPUS.some(c=>c.id===sr.cpu))rig.cpu=sr.cpu;if(GPUS.some(g=>g.id===sr.gpu))rig.gpu=sr.gpu;
+let MODE=localStorage.getItem(KEY_DEV)==="laptop"||isLap(rig.cpu)||isLap(rig.gpu)?"laptop":"desktop";
+const DEF={desktop:{cpu:"i5-12400f",gpu:"rtx-4060"},laptop:{cpu:"l-i7-12700h",gpu:"rtx-4060-lap"}};
+function fillParts(reset){
+  const lap=MODE==="laptop";
+  const cl=CPUS.filter(c=>isLap(c.id)===lap),gl=GPUS.filter(g=>lap?(isLap(g.id)||/Integrated/.test(g.name)):!isLap(g.id));
+  if(lap){cl.sort((a,b)=>a.score-b.score);gl.sort((a,b)=>a.score-b.score);}
+  if(reset||!cl.some(c=>c.id===rig.cpu)){rig.cpu=DEF[MODE].cpu;}
+  if(reset||!gl.some(g=>g.id===rig.gpu)){rig.gpu=DEF[MODE].gpu;}
+  buildOptions($("cpu"),cl,rig.cpu,i=>i.name);buildOptions($("gpu"),gl,rig.gpu,i=>i.name);
+  $("cpu").value=rig.cpu;$("gpu").value=rig.gpu;
+  $("laptop-note").hidden=!lap;$("device-type").value=MODE;
+}
+const rb=$("resolution").closest(".field").parentElement;
+rb.insertAdjacentHTML("afterbegin",'<div class="field"><label for="device-type" data-ar="نوع الجهاز" data-en="Device type">نوع الجهاز</label><select id="device-type"><option value="desktop" data-ar="كمبيوتر مكتبي" data-en="Desktop PC">كمبيوتر مكتبي</option><option value="laptop" data-ar="لابتوب" data-en="Laptop">لابتوب</option></select></div>');
+rb.insertAdjacentHTML("afterend",'<p id="laptop-note" class="muted" style="margin:10px 0 0" data-ar="💻 درجات اللابتوب تقريبية؛ الأداء الفعلي يتأثر بحد الطاقة (TGP) والتبريد وقد يقل 10–25% عن النسخة المكتبية." data-en="💻 Laptop scores are approximate; real performance depends on TGP and cooling and may be 10–25% below desktop parts." hidden>💻 درجات اللابتوب تقريبية؛ الأداء الفعلي يتأثر بحد الطاقة (TGP) والتبريد وقد يقل 10–25% عن النسخة المكتبية.</p>');
+function setMode(m,reset){MODE=m;localStorage.setItem(KEY_DEV,m);fillParts(reset);$("cpu").dispatchEvent(new Event("change",{bubbles:true}));$("gpu").dispatchEvent(new Event("change",{bubbles:true}));}
+$("device-type").addEventListener("change",()=>setMode($("device-type").value,true));
+fillParts(false);
+[["compare-cpu-a",CPUS],["compare-cpu-b",CPUS],["compare-gpu-a",GPUS],["compare-gpu-b",GPUS]].forEach(([id,arr])=>{const v=$(id).value;buildOptions($(id),arr,v,i=>i.name);$(id).value=v;});
+$("detect-rig").addEventListener("click",()=>{const lap=isLap($("gpu").value);if(lap!==(MODE==="laptop")){MODE=lap?"laptop":"desktop";localStorage.setItem(KEY_DEV,MODE);const g=$("gpu").value;fillParts(false);$("gpu").value=g;}});
+/* laptop upgrade advisor: RAM only */
+const _bu=bestUpgrade;
+bestUpgrade=function(app,budget){
+  if(!(isLap(rig.cpu)||isLap(rig.gpu)))return _bu(app,budget);
+  let best=null;[Number(rig.ram)].concat([8,16,32,64].filter(v=>v>rig.ram)).forEach(v=>{const cost=v===Number(rig.ram)?0:PRICE_RAM[v];if(cost>budget)return;const res=evaluate(app,{cpu:rig.cpu,gpu:rig.gpu,ram:v,resolution:rig.resolution});if(!best||res.score>best.res.score||(res.score===best.res.score&&cost<best.cost))best={c:rig.cpu,g:rig.gpu,r:v,cost,res,board:false};});
+  window.__lastUpgrade=best;return best;
+};
+new MutationObserver(()=>{const n=$("upgrade-changes").querySelector(".compat-note:not([data-lap])");if(n&&(isLap(rig.cpu)||isLap(rig.gpu))){n.dataset.lap="1";n.innerHTML="<p>💻 "+text("اللابتوب: المعالج والكرت غالباً غير قابلين للترقية، لذلك الاقتراح يقتصر على الرامات (وكذلك التخزين).","Laptop: CPU and GPU are usually not upgradable, so suggestions cover RAM (and storage) only.")+"</p>";}}).observe($("upgrade-changes"),{childList:true});
+
+/* -- more famous games & apps (skipped if already present) -- */
+const have=new Set(APPS.map(a=>key(a.name))),haveId=new Set(APPS.map(a=>a.id));
+[["Fortnite",2017,12,"PC,Epic,PlayStation,Xbox,Nintendo",52,48,16,6,120],["Minecraft",2011,7,"PC,PlayStation,Xbox,Nintendo",40,25,8,2,200],["Roblox",2006,7,"PC,Xbox,PlayStation",28,14,8,2,144],["League of Legends",2009,12,"PC",30,15,8,2,240],["Counter-Strike 2",2023,18,"PC,Steam",58,38,16,4,240],["Apex Legends",2019,16,"PC,Steam,Epic,PlayStation,Xbox,Nintendo",55,50,16,6,144],["Dota 2",2013,12,"PC,Steam",40,28,8,3,144],["Rocket League",2015,3,"PC,Steam,Epic,PlayStation,Xbox,Nintendo",38,30,8,3,144],["Overwatch 2",2022,12,"PC,Steam,PlayStation,Xbox,Nintendo",45,40,8,4,144],["PUBG: Battlegrounds",2017,16,"PC,Steam,PlayStation,Xbox",50,45,16,4,100],["The Witcher 3: Wild Hunt",2015,18,"PC,Steam,PlayStation,Xbox,Nintendo",40,45,8,4,90],["Hogwarts Legacy",2023,12,"PC,Steam,Epic,PlayStation,Xbox,Nintendo",62,66,16,8,70],["Baldur's Gate 3",2023,18,"PC,Steam,PlayStation,Xbox",58,56,16,6,70],["EA Sports FC 25",2024,3,"PC,Steam,PlayStation,Xbox",45,45,8,4,100],["Forza Horizon 5",2021,3,"PC,Steam,Xbox,PlayStation",50,56,16,6,90],["Tom Clancy's Rainbow Six Siege",2015,18,"PC,Steam,PlayStation,Xbox",45,40,8,4,144],["Marvel's Spider-Man 2",2025,16,"PC,Steam,PlayStation",66,72,16,8,60],["Resident Evil 4",2023,18,"PC,Steam,PlayStation,Xbox",55,56,16,8,80],["Helldivers 2",2024,16,"PC,Steam,PlayStation",60,62,16,8,70],["Palworld",2024,12,"PC,Steam,Xbox",55,55,16,6,75],["Diablo IV",2023,18,"PC,Steam,PlayStation,Xbox",52,52,16,6,90],["Starfield",2023,16,"PC,Steam,Xbox",70,70,16,8,60],["Fallout 4",2015,18,"PC,Steam,PlayStation,Xbox",36,33,8,4,100],["The Elder Scrolls V: Skyrim Special Edition",2016,18,"PC,Steam,PlayStation,Xbox,Nintendo",32,28,8,3,100],["Marvel Rivals",2024,12,"PC,Steam,PlayStation,Xbox",58,56,16,6,100],["Genshin Impact",2020,12,"PC,PlayStation",45,42,16,4,60],["Wuthering Waves",2024,12,"PC,PlayStation",52,52,16,6,60],["Lethal Company",2023,12,"PC,Steam",30,20,8,2,120],["Stardew Valley",2016,12,"PC,Steam,PlayStation,Xbox,Nintendo",18,8,4,1,200],["Among Us",2018,7,"PC,Steam,PlayStation,Xbox,Nintendo",15,8,4,1,120],["Fall Guys",2020,3,"PC,Steam,Epic,PlayStation,Xbox,Nintendo",38,30,8,3,120],["God of War",2022,18,"PC,Steam,Epic,PlayStation",52,55,16,6,80],["Path of Exile 2",2024,18,"PC,Steam,PlayStation,Xbox",55,52,16,6,90],["Monster Hunter Wilds",2025,16,"PC,Steam,PlayStation,Xbox",68,75,16,8,60]].forEach(([name,year,age,pl,cpu,gpu,ram,vram,fps])=>{const k=key(name),id=slug(name);if(haveId.has(id)||[...have].some(h=>h===k||h.startsWith(k)||k.startsWith(h)))return;APPS.push({id,name,typeAr:"لعبة",type:"game",year,fps,cpu,gpu,ram,vram,age,platforms:pl.split(",")});});
+[["Google Chrome",25,8,8,1,"Windows,macOS,Linux"],["Microsoft Excel",30,8,8,1,"Windows,macOS"],["Microsoft Word",22,6,8,1,"Windows,macOS"],["Microsoft Teams",35,12,8,1,"Windows,macOS,Linux"],["Zoom",30,12,8,1,"Windows,macOS,Linux"],["Discord",22,10,8,1,"Windows,macOS,Linux"],["Slack",20,8,8,1,"Windows,macOS,Linux"],["Figma",32,20,8,2,"Windows,macOS"],["Notion",20,6,4,1,"Windows,macOS"],["Spotify",15,5,4,1,"Windows,macOS,Linux"],["WhatsApp Desktop",15,5,4,1,"Windows,macOS"],["Telegram Desktop",15,5,4,1,"Windows,macOS,Linux"],["Steam",20,10,8,1,"Windows,macOS,Linux"],["Visual Studio Code",28,8,8,1,"Windows,macOS,Linux"],["Adobe Premiere Pro",78,68,32,8,"Windows,macOS"],["Adobe After Effects",80,65,32,8,"Windows,macOS"],["DaVinci Resolve",74,70,32,10,"Windows,macOS,Linux"],["Unreal Engine 5",75,75,32,12,"Windows,macOS,Linux"],["Stable Diffusion / ComfyUI",50,80,32,12,"Windows,Linux"],["LM Studio (Local AI)",55,75,32,12,"Windows,macOS,Linux"]].forEach(([name,cpu,gpu,ram,vram,pl])=>{const id="software-"+slug(name);if(haveId.has(id)||have.has(key(name)))return;APPS.push({id,name,typeAr:"برنامج",type:"software",year:null,fps:90,cpu,gpu,ram,vram,age:null,platforms:pl.split(",")});});
+/* -- popularity ordering + badge -- */
+const POP=["fortnite","minecraft","valorant","counter-strike","grand theft auto v","gta v","call of duty","league of legends","apex legends","cyberpunk","elden ring","red dead","roblox","pubg","dota 2","rocket league","overwatch","god of war","witcher 3","hogwarts","baldur","ea sports fc","forza horizon","rainbow six","spider-man","resident evil","black myth","helldivers","palworld","diablo","starfield","fallout 4","skyrim","marvel rivals","genshin","stardew","google chrome","photoshop","visual studio code","premiere pro","after effects","davinci resolve","blender","autocad","obs studio","microsoft excel","microsoft word","zoom","discord","unreal engine","unity editor","figma","illustrator","lightroom","maya","3ds max","solidworks","fl studio","stable diffusion","lm studio","microsoft teams"];
+APPS.forEach(a=>{const n=a.name.toLowerCase();const i=POP.findIndex(p=>n.includes(p));a.pop=i<0?999:i;});
+APPS.sort((a,b)=>a.pop-b.pop);
+["compare-title","save-title","upgrade-title","explain-title"].forEach(id=>{const e=$(id);if(!e)return;const v=e.value;e.replaceChildren(...APPS.map(a=>{const o=document.createElement("option");o.value=a.id;o.textContent=a.name;return o;}));e.value=v;});
+const cg=$("catalog-grid");
+new MutationObserver(()=>{cg.querySelectorAll("[data-open-detail]").forEach(c=>{const a=appById(c.dataset.openDetail);if(a&&a.pop<999&&!c.querySelector(".pop-badge")){const r=c.querySelector(".badge-row");if(r)r.insertAdjacentHTML("afterbegin",'<span class="badge pop-badge" style="color:var(--yellow);border-color:#ffda6955">⭐ '+text("مشهور","Popular")+"</span>");}});}).observe(cg,{childList:true});
+
+/* -- advanced Android: phone model search, category + compatibility filters, popularity -- */
+[["Free Fire","br",5,11,2,4],["PUBG Mobile","br",6,11,3,6],["Call of Duty: Mobile","shooter",6,11,3,6],["Mobile Legends: Bang Bang","moba",5,11,2,4],["Brawl Stars","action",6,11,2,3],["Clash of Clans","strategy",5,11,2,3],["Clash Royale","strategy",5,11,2,3],["Candy Crush Saga","puzzle",5,10,2,3],["Subway Surfers","arcade",5,10,2,3],["Roblox","sandbox",6,11,2,4],["Minecraft","sandbox",7,11,2,4],["eFootball","sports",7,12,3,6],["EA SPORTS FC Mobile","sports",8,12,3,6],["Stumble Guys","arcade",6,11,2,3],["Among Us","social",6,11,2,3]].forEach(([name,cat,min,rec,ram,recRam])=>{if(!ANDROID_ITEMS.some(i=>i.type==="game"&&i.name.toLowerCase()===name.toLowerCase()))ANDROID_ITEMS.push({name,type:"game",cat,min,rec,ram,recRam});});
+[["TikTok","video",7,12,3,4],["Instagram","social",8,12,3,6],["Facebook","social",8,12,3,4],["YouTube","video",8,13,3,6],["Snapchat","social",8,12,3,4],["Netflix","video",7,12,2,4],["CapCut","video",7,12,3,6],["ChatGPT","ai",8,13,3,6],["Gemini","ai",8,14,4,8],["Canva","photo",7,12,3,4]].forEach(([name,cat,min,rec,ram,recRam])=>{if(!ANDROID_ITEMS.some(i=>i.type==="app"&&i.name.toLowerCase()===name.toLowerCase()))ANDROID_ITEMS.push({name,type:"app",cat,min,rec,ram,recRam});});
+const APOP=["whatsapp","free fire","pubg","call of duty","tiktok","instagram","facebook","youtube","minecraft","roblox","genshin","telegram","snapchat","mobile legends","efootball","fc mobile","brawl","clash","subway","candy","netflix","chatgpt","spotify","capcut","among us"];
+const arank=i=>{const x=i.name.toLowerCase(),k=APOP.findIndex(p=>x.includes(p));return k<0?999:k;};
+const ANDROID_ALL=ANDROID_ITEMS.map((i,n)=>Object.assign({},i,{_o:n})).sort((a,b)=>arank(a)-arank(b)||a._o-b._o);
+function androidFilter(){const c=$("android-cat").value,k=$("android-compat").value,v=Number($("android-ver").value)||0,r=Number($("android-myram").value)||0;ANDROID_ITEMS.length=0;ANDROID_ALL.forEach(i=>{if(c!=="all"&&i.cat!==c)return;if(k==="ok"&&((v&&i.min>v)||(r&&i.ram>r)))return;ANDROID_ITEMS.push(i);});androidPage=1;$("android-search").dispatchEvent(new Event("input",{bubbles:true}));}
+const PHONES=[["Samsung Galaxy S25 Ultra",16,12],["Samsung Galaxy S25",16,12],["Samsung Galaxy S24 Ultra",16,12],["Samsung Galaxy S24",16,8],["Samsung Galaxy S23 Ultra",16,12],["Samsung Galaxy S23",16,8],["Samsung Galaxy S22 Ultra",16,12],["Samsung Galaxy S21",15,8],["Samsung Galaxy S20",13,8],["Samsung Galaxy A55",15,8],["Samsung Galaxy A54",15,8],["Samsung Galaxy A35",15,6],["Samsung Galaxy A34",14,6],["Samsung Galaxy A15",15,4],["Samsung Galaxy A14",14,4],["Samsung Galaxy A12",12,4],["Xiaomi 14",15,12],["Xiaomi 13",14,8],["Redmi Note 13 Pro",15,8],["Redmi Note 12",14,6],["Redmi Note 11",13,4],["Redmi 12",14,4],["Redmi 9",12,4],["Poco X6 Pro",15,8],["Poco F5",14,8],["Poco X5 Pro",14,6],["Oppo Reno 11",15,8],["Oppo A78",14,8],["Oppo A57",13,4],["Oppo Find X6 Pro",15,12],["Realme 11 Pro",14,8],["Realme 9 Pro",14,6],["Realme C55",14,6],["Realme GT Neo 5",14,8],["Realme Narzo 60",14,6],["Vivo V29",14,8],["Vivo Y36",14,8],["Vivo Y21",12,4],["Infinix Note 30",14,8],["Infinix Hot 30",14,8],["Infinix Hot 20",13,4],["Tecno Spark 20",14,8],["Tecno Camon 20",14,8],["Tecno Spark 10",13,8],["Honor 90",15,8],["Honor X8",13,6],["Google Pixel 9 Pro",16,16],["Google Pixel 8",16,8],["Google Pixel 8a",16,8],["Google Pixel 7",16,8],["Google Pixel 6",16,8],["Google Pixel 6a",16,6],["OnePlus 12",16,12],["OnePlus 11",15,8],["OnePlus Nord CE 3",14,8],["Motorola Edge 40",14,8],["Motorola Moto G84",14,8],["Motorola Moto G Power",13,4],["Nothing Phone (2)",16,8],["Nokia G42",14,6],["Sony Xperia 1 V",14,12]];
+const tools=$("android-type").closest(".catalog-tools");
+let catOpts='<option value="all" data-ar="كل الفئات" data-en="All categories">كل الفئات</option>';Object.keys(ANDROID_CATS).forEach(k=>{catOpts+='<option value="'+k+'" data-ar="'+ANDROID_CATS[k][0]+'" data-en="'+ANDROID_CATS[k][1]+'">'+ANDROID_CATS[k][0]+"</option>";});
+tools.insertAdjacentHTML("beforeend",'<div class="field"><label for="android-cat" data-ar="الفئة" data-en="Category">الفئة</label><select id="android-cat">'+catOpts+'</select></div><div class="field"><label for="android-compat" data-ar="التوافق مع هاتفك" data-en="Phone compatibility">التوافق مع هاتفك</label><select id="android-compat"><option value="all" data-ar="الكل" data-en="All">الكل</option><option value="ok" data-ar="المتوافق مع هاتفي فقط" data-en="Compatible with my phone only">المتوافق مع هاتفي فقط</option></select></div>');
+tools.insertAdjacentHTML("beforebegin",'<div class="field" style="margin-bottom:12px"><label for="phone-model" data-ar="📱 ابحث عن موديل هاتفك (يملأ الإصدار والرامات تلقائياً)" data-en="📱 Find your phone model (auto-fills version and RAM)">📱 ابحث عن موديل هاتفك (يملأ الإصدار والرامات تلقائياً)</label><div class="controls"><input id="phone-model" list="phone-list" placeholder="Galaxy S23, Redmi Note 13, Pixel 8..." style="flex:1 1 220px;width:auto"><button id="detect-phone" class="btn" type="button" data-ar="اكتشف هاتفي" data-en="Detect my phone">اكتشف هاتفي</button></div><datalist id="phone-list">'+PHONES.map(p=>'<option value="'+p[0]+'">').join("")+'</datalist><p id="phone-info" class="muted" style="margin:6px 0 0;font-size:.85rem" aria-live="polite"></p></div>');
+function setPhone(ver,ram,msg){const v=$("android-ver"),r=$("android-myram");if(ver&&[...v.options].some(o=>o.value===String(ver)))v.value=String(ver);if(ram){const best=[...r.options].map(o=>Number(o.value)).filter(x=>x&&x<=ram).pop();if(best)r.value=String(best);}["android-ver","android-myram"].forEach(id=>$(id).dispatchEvent(new Event("change",{bubbles:true})));$("phone-info").textContent=msg;}
+$("phone-model").addEventListener("input",()=>{const q=$("phone-model").value.trim().toLowerCase();const p=PHONES.find(x=>x[0].toLowerCase()===q);if(p)setPhone(p[1],p[2],text("تم الاختيار: Android "+p[1]+" · "+p[2]+" GB RAM (تقريبي، قد يختلف حسب نسخة الجهاز).","Selected: Android "+p[1]+" · "+p[2]+" GB RAM (approximate; varies by variant)."));});
+$("detect-phone").addEventListener("click",async()=>{let ver=0,model="";try{const h=await navigator.userAgentData.getHighEntropyValues(["model","platformVersion"]);model=h.model||"";ver=parseInt(h.platformVersion)||0;}catch(e){}if(!ver){const m=navigator.userAgent.match(/Android\s(\d+)/);ver=m?+m[1]:0;}if(!model){const m=navigator.userAgent.match(/;\s([^;)]+)\sBuild/);model=m?m[1]:"";}
+  if(!/android/i.test(navigator.userAgent)&&!ver){$("phone-info").textContent=text("هذا الجهاز ليس أندرويد؛ اختر موديل هاتفك من القائمة.","This is not an Android device; pick your phone from the list.");return;}
+  setPhone(ver,navigator.deviceMemory||0,text("تم الكشف: "+(model&&model!=="K"?model+" · ":"")+(ver?"Android "+ver:"")+(navigator.deviceMemory?" · RAM ≈ "+navigator.deviceMemory+"+ GB":"")+" — المتصفح يخفي بعض التفاصيل، تأكد يدوياً.","Detected: "+(model&&model!=="K"?model+" · ":"")+(ver?"Android "+ver:"")+" — the browser hides some details; verify manually."));});
+["android-cat","android-compat","android-ver","android-myram"].forEach(id=>$(id).addEventListener("change",androidFilter));
+androidFilter();
+applyLanguage();syncRig();
+}catch(err){console.error("RigReady v3 failed",err);}
+/* Localized searchable model controls. Existing performance model is unchanged. */
+const VERIFIED_CPUS = [
+ {name:'Intel Core i5-13400F',year:2023,cores:10,threads:16,source:'https://www.intel.com/content/www/us/en/products/sku/230501/intel-core-i513400f-processor-20m-cache-up-to-4-60-ghz/specifications.html'},
+ {name:'Intel Core i7-12700',year:2022,cores:12,threads:20,source:'https://www.intel.com/content/www/us/en/products/sku/134591/intel-core-i712700-processor-25m-cache-up-to-4-90-ghz/specifications.html'},
+ {name:'Intel Core i7-12700F',year:2022,cores:12,threads:20,source:'https://www.intel.com/content/www/us/en/products/sku/134592/intel-core-i712700f-processor-25m-cache-up-to-4-90-ghz/specifications.html'},
+ {name:'AMD Ryzen 5 9600X',year:2024,cores:6,threads:12,source:'https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-5-9600x.html'},
+ {name:'AMD Ryzen 7 9700X',year:2024,cores:8,threads:16,source:'https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9700x.html'},
+ {name:'AMD Ryzen 5 9600',year:2025,cores:6,threads:12,source:'https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-5-9600.html'}
+];
+VERIFIED_CPUS.push(...[{"name": "AMD Ryzen 7 9800X3D", "year": 2024, "cores": 8, "threads": 16, "source": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html"}, {"name": "AMD Ryzen 7 5700X", "year": 2022, "cores": 8, "threads": 16, "source": "https://www.amd.com/en/newsroom/press-releases/2022-3-15-amd-launches-the-ultimate-gaming-processor-brings.html"}, {"name": "AMD Ryzen 5 5600", "year": 2022, "cores": 6, "threads": 12, "source": "https://www.amd.com/en/newsroom/press-releases/2022-3-15-amd-launches-the-ultimate-gaming-processor-brings.html"}, {"name": "AMD Ryzen 5 5500", "year": 2022, "cores": 6, "threads": 12, "source": "https://www.amd.com/en/newsroom/press-releases/2022-3-15-amd-launches-the-ultimate-gaming-processor-brings.html"}, {"name": "AMD Ryzen 3 4100", "year": 2022, "cores": 4, "threads": 8, "source": "https://www.amd.com/en/newsroom/press-releases/2022-3-15-amd-launches-the-ultimate-gaming-processor-brings.html"}, {"name": "Intel Core Ultra 7 265K", "year": 2024, "cores": 20, "threads": 20, "source": "https://www.intel.com/content/www/us/en/products/sku/241063/intel-core-ultra-7-processor-265k-30m-cache-up-to-5-50-ghz/specifications.html"}, {"name": "Intel Core Ultra 5 245K", "year": 2024, "cores": 14, "threads": 14, "source": "https://www.intel.com/content/www/us/en/products/docs/processors/core-ultra/core-ultra-desktop-processors-series-2-brief.html"}, {"name": "Intel Core Ultra 9 285K", "year": 2024, "cores": 24, "threads": 24, "source": "https://www.intel.com/content/www/us/en/products/docs/processors/core-ultra/core-ultra-desktop-processors-series-2-brief.html"}]);
+const VERIFIED_PHONES = [{"name": "Samsung Galaxy A52 (4G)", "year": 2021, "android": 11, "ram": [4, 6, 8], "source": "https://www.gsmarena.com/compare.php3?idPhone1=10641&idPhone2=12070&idPhone3=12824", "sources": ["https://www.gsmarena.com/compare.php3?idPhone1=10641&idPhone2=12070&idPhone3=12824"], "region": "Documented variants, GSMArena"}, {"name": "Samsung Galaxy A53 5G", "year": 2022, "android": 12, "ram": [6, 8], "source": "https://news.samsung.com/global/galaxy-a53-5g-and-galaxy-a33-5g-awesome-mobile-experiences-open-to-everyone", "sources": ["https://news.samsung.com/global/galaxy-a53-5g-and-galaxy-a33-5g-awesome-mobile-experiences-open-to-everyone"], "region": "Global launch table"}, {"name": "Samsung Galaxy A33 5G", "year": 2022, "android": 12, "ram": [6, 8], "source": "https://news.samsung.com/global/galaxy-a53-5g-and-galaxy-a33-5g-awesome-mobile-experiences-open-to-everyone", "sources": ["https://news.samsung.com/global/galaxy-a53-5g-and-galaxy-a33-5g-awesome-mobile-experiences-open-to-everyone"], "region": "Global launch table"}, {"name": "Samsung Galaxy A54 5G", "year": 2023, "android": 13, "ram": [6, 8], "source": "https://news.samsung.com/global/the-samsung-galaxy-a54-5g-and-galaxy-a34-5g-awesome-experiences-for-all", "sources": ["https://news.samsung.com/global/the-samsung-galaxy-a54-5g-and-galaxy-a34-5g-awesome-experiences-for-all"], "region": "Global launch table"}, {"name": "Samsung Galaxy A34 5G", "year": 2023, "android": 13, "ram": [6, 8], "source": "https://news.samsung.com/global/the-samsung-galaxy-a54-5g-and-galaxy-a34-5g-awesome-experiences-for-all", "sources": ["https://news.samsung.com/global/the-samsung-galaxy-a54-5g-and-galaxy-a34-5g-awesome-experiences-for-all"], "region": "Global launch table"}, {"name": "Samsung Galaxy A55 5G", "year": 2024, "android": 14, "ram": [8, 12], "source": "https://news.samsung.com/global/samsung-galaxy-a55-5g-and-galaxy-a35-5g-awesome-innovations-and-security-engineered-for-everyone", "sources": ["https://news.samsung.com/global/samsung-galaxy-a55-5g-and-galaxy-a35-5g-awesome-innovations-and-security-engineered-for-everyone"], "region": "Global launch table"}, {"name": "Samsung Galaxy A35 5G", "year": 2024, "android": 14, "ram": [6, 8], "source": "https://news.samsung.com/global/samsung-galaxy-a55-5g-and-galaxy-a35-5g-awesome-innovations-and-security-engineered-for-everyone", "sources": ["https://news.samsung.com/global/samsung-galaxy-a55-5g-and-galaxy-a35-5g-awesome-innovations-and-security-engineered-for-everyone"], "region": "Global launch table"}, {"name": "Samsung Galaxy A56 5G", "year": 2025, "android": 15, "ram": [8, 12], "source": "https://news.samsung.com/global/samsung-marks-a-step-forward-with-ai-for-everyone-by-introducing-new-galaxy-a56-5g-galaxy-a36-5g-and-galaxy-a26-5g", "sources": ["https://news.samsung.com/global/samsung-marks-a-step-forward-with-ai-for-everyone-by-introducing-new-galaxy-a56-5g-galaxy-a36-5g-and-galaxy-a26-5g"], "region": "Global launch table"}, {"name": "Samsung Galaxy A36 5G", "year": 2025, "android": 15, "ram": [6, 8, 12], "source": "https://news.samsung.com/global/samsung-marks-a-step-forward-with-ai-for-everyone-by-introducing-new-galaxy-a56-5g-galaxy-a36-5g-and-galaxy-a26-5g", "sources": ["https://news.samsung.com/global/samsung-marks-a-step-forward-with-ai-for-everyone-by-introducing-new-galaxy-a56-5g-galaxy-a36-5g-and-galaxy-a26-5g"], "region": "Global launch table"}, {"name": "Samsung Galaxy A26 5G", "year": 2025, "android": 15, "ram": [6, 8], "source": "https://news.samsung.com/global/samsung-marks-a-step-forward-with-ai-for-everyone-by-introducing-new-galaxy-a56-5g-galaxy-a36-5g-and-galaxy-a26-5g", "sources": ["https://news.samsung.com/global/samsung-marks-a-step-forward-with-ai-for-everyone-by-introducing-new-galaxy-a56-5g-galaxy-a36-5g-and-galaxy-a26-5g"], "region": "Global launch table"}, {"name": "Samsung Galaxy S26", "year": 2026, "android": 16, "ram": [12], "source": "https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet", "sources": ["https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet", "https://www.techradar.com/phones/samsung-galaxy-phones/samsung-galaxy-s26-review"], "region": "Global launch table"}, {"name": "Samsung Galaxy S26+", "year": 2026, "android": 16, "ram": [12], "source": "https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet", "sources": ["https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet", "https://www.techradar.com/phones/samsung-galaxy-phones/samsung-galaxy-s26-review"], "region": "Global launch table"}, {"name": "Samsung Galaxy S26 Ultra", "year": 2026, "android": 16, "ram": [12, 16], "source": "https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet", "sources": ["https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet", "https://www.techradar.com/phones/samsung-galaxy-phones/samsung-galaxy-s26-review"], "region": "Global launch table"}, {"name": "Xiaomi Redmi Note 10 (4G, Global)", "year": 2021, "android": 11, "ram": [4, 6], "source": "https://www.mi.com/global/product/redmi-note-10/specs/", "sources": ["https://www.mi.com/global/product/redmi-note-10/specs/", "https://www.mi.com/in/redmi-note-10/faq/", "https://www.xda-developers.com/redmi-note-10/"], "region": "Global"}, {"name": "Xiaomi Redmi Note 10S (Global)", "year": 2021, "android": 11, "ram": [6, 8], "source": "https://www.mi.com/global/product/redmi-note-10s/specs/", "sources": ["https://www.mi.com/global/product/redmi-note-10s/specs/", "https://www.xda-developers.com/redmi-note-10/"], "region": "Global"}, {"name": "Xiaomi Redmi Note 11 (4G, Global)", "year": 2022, "android": 11, "ram": [4, 6], "source": "https://www.mi.com/global/product/redmi-note-11/specs/", "sources": ["https://www.mi.com/global/product/redmi-note-11/specs/", "https://www.androidauthority.com/redmi-note-11-series-3047381/"], "region": "Global"}, {"name": "Xiaomi Redmi Note 11S (4G, Global)", "year": 2022, "android": 11, "ram": [6, 8], "source": "https://www.mi.com/global/product/redmi-note-11s/specs/", "sources": ["https://www.mi.com/global/product/redmi-note-11s/specs/", "https://www.androidauthority.com/redmi-note-11-series-3047381/"], "region": "Global"}, {"name": "Xiaomi Redmi Note 12 (4G, Global)", "year": 2023, "android": 13, "ram": [4, 6, 8], "source": "https://www.mi.com/global/product/redmi-note-12/specs/", "sources": ["https://www.mi.com/global/product/redmi-note-12/specs/", "https://www.gsmarena.com/compare.php3?idPhone1=12188&idPhone2=12750&idPhone3=13616"], "region": "Global"}, {"name": "Xiaomi Redmi Note 13 (4G, Global)", "year": 2024, "android": 13, "ram": [6, 8], "source": "https://www.mi.com/global/product/redmi-note-13/specs/", "sources": ["https://www.mi.com/global/product/redmi-note-13/specs/", "https://www.gsmarena.com/compare.php3?idPhone1=12188&idPhone2=12750&idPhone3=13616"], "region": "Global"}, {"name": "Xiaomi Redmi Note 14 (4G, Global)", "year": 2025, "android": 14, "ram": [6, 8], "source": "https://www.mi.com/global/product/redmi-note-14/specs/", "sources": ["https://www.mi.com/global/product/redmi-note-14/specs/", "https://www.gsmarena.com/compare.php3?idPhone1=12188&idPhone2=12750&idPhone3=13616"], "region": "Global"}, {"name": "Xiaomi 17 (Global)", "year": 2026, "android": 16, "ram": [12], "source": "https://www.mi.com/global/support/faq/details/KA-667475/", "sources": ["https://www.mi.com/global/support/faq/details/KA-667475/"], "region": "Global launch, not first China release"}, {"name": "realme 8 (4G, Global)", "year": 2021, "android": 11, "ram": [4, 8], "source": "https://www.realme.com/global/realme-8/specs", "sources": ["https://www.realme.com/global/realme-8/specs", "https://www.gsmarena.com/compare.php3?idPhone1=10810&idPhone2=11950"], "region": "Global official page"}, {"name": "realme 9 (4G, Global)", "year": 2022, "android": 12, "ram": [6, 8], "source": "https://www.realme.com/global/realme-9/specs", "sources": ["https://www.realme.com/global/realme-9/specs", "https://en.wikipedia.org/wiki/List_of_Realme_products"], "region": "Global official page"}, {"name": "realme 10 (4G, Global)", "year": 2022, "android": 12, "ram": [4, 8], "source": "https://www.realme.com/global/realme-10/specs", "sources": ["https://www.realme.com/global/realme-10/specs", "https://www.gsmarena.com/compare.php3?idPhone1=10810&idPhone2=11950"], "region": "Global official page"}, {"name": "realme 11 5G (Global)", "year": 2023, "android": 13, "ram": [6, 8], "source": "https://www.realme.com/global/realme-11-5g/specs", "sources": ["https://www.realme.com/global/realme-11-5g/specs", "https://www.gadgets360.com/mobiles/news/realme-11-11x-5g-price-in-india-rs-14999-18999-launch-sale-date-august-29-specifications-features-4321432"], "region": "Global Dimensity 6100+ version, not China Dimensity 6020"}, {"name": "realme 12 5G (Global)", "year": 2024, "android": 14, "ram": [6, 8], "source": "https://www.realme.com/global/realme-12-5g/specs", "sources": ["https://www.realme.com/global/realme-12-5g/specs", "https://www.livemint.com/technology/gadgets/realme-12-5g-series-launched-in-india-price-specs-launch-offers-and-more-11709707298169.html"], "region": "Global official page"}, {"name": "realme 14 5G (Global)", "year": 2025, "android": 15, "ram": [8, 12], "source": "https://www.realme.com/global/realme-14-5g/specs", "sources": ["https://www.realme.com/global/realme-14-5g/specs", "https://www.gsmarena.com/realme-phones-f-118-0-r1-p1.php"], "region": "Global official page"}, {"name": "realme 16 Pro 5G (Global)", "year": 2026, "android": 16, "ram": [8, 12], "source": "https://www.realme.com/global/realme-16-pro-5g/specs", "sources": ["https://www.realme.com/global/realme-16-pro-5g/specs", "https://www.fonearena.com/blog/472657/realme-16-pro-review.html"], "region": "Global official page; Android corroborated by launch review"}];
+const searchStyle=document.createElement('style');
+searchStyle.textContent=`.model-search{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0c111c}.model-search h3{font-size:1rem;margin-bottom:10px}.model-search .controls>*{flex:1 1 150px;min-width:0}.model-search .controls input{flex-basis:260px}.model-results{display:grid;gap:7px;max-height:300px;overflow:auto;margin-top:10px}.model-result{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start;width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#151b2a;color:var(--text);cursor:pointer}.model-result:hover,.model-result:focus-visible{border-color:var(--cyan);background:#07303a}.model-result strong{display:block;direction:ltr;text-align:start;overflow-wrap:anywhere}.model-result small{color:var(--muted);line-height:1.6}.model-result .badge{flex-shrink:0}.model-status{font-size:.84rem;color:var(--muted);margin:8px 0 0;line-height:1.6}.model-status a{color:var(--cyan)}.model-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.model-filters label{flex:1 1 130px;font-size:.82rem;color:var(--muted)}.model-search input{direction:auto}.app-card .card-score{gap:10px}.app-card .card-score strong{white-space:nowrap}.cpu-selection-name{min-height:2.5em}`;
+document.head.append(searchStyle);
+const cpuSearch=document.createElement('div');cpuSearch.className='field find-compact cpu-find';
+cpuSearch.innerHTML=`<label for="cpu-search-input" id="cpu-search-title" data-ar="ابحث عن معالج" data-en="Find a processor">ابحث عن معالج</label><div class="find-row"><input id="cpu-search-input" type="search" aria-label="CPU search" autocomplete="off" placeholder="Intel Core, Ryzen..."><select id="cpu-brand" aria-label="CPU brand"><option value="all" data-ar="الكل" data-en="All">الكل</option><option>Intel</option><option>AMD</option></select></div><div class="find-anchor"><div id="cpu-pop" class="find-pop" hidden><p id="cpu-search-count" class="model-status" aria-live="polite"></p><div id="cpu-search-results" class="model-results" aria-label="Processor results"></div><p id="cpu-search-status" class="model-status" aria-live="polite"></p></div></div>`;
+$('cpu').closest('.field').after(cpuSearch);const cpuPop=$('cpu-pop');
+function matchingCpuResults(){
+ const q=$('cpu-search-input').value.toLowerCase().trim(),brand=$('cpu-brand').value;
+ const desktop=$('device-type')?.value!=='laptop';
+ const scored=CPUS.filter(c=>/^l-/.test(c.id)!==desktop).map(c=>({...c,available:true}));
+ return [...scored,...(desktop?VERIFIED_CPUS:[])].filter(c=>(brand==='all'||c.name.includes(brand))&&c.name.toLowerCase().includes(q));
+}
+function renderCpuSearch(){
+ const all=matchingCpuResults();$('cpu-search-count').textContent=text(`${all.length} معالج · عرض أول ${Math.min(12,all.length)}، اكتب لتضييق البحث`,`${all.length} processors · showing first ${Math.min(12,all.length)}, type to narrow`);
+ $('cpu-search-results').innerHTML=all.slice(0,12).map(c=>`<button type="button" class="model-result" data-cpu-choice="${escapeHtml(c.id||c.name)}"><span><strong>${escapeHtml(c.name)}</strong><small>${c.available?escapeHtml(text('تقدير الموقع متاح','Site estimate available')):escapeHtml(`${c.year} · ${c.cores} cores / ${c.threads} threads`)}</small></span><span class="badge">${escapeHtml(c.available?text('اختيار','Select'):text('المواصفات','Specs'))}</span></button>`).join('')||`<p class="empty">${escapeHtml(text('لا توجد نتائج. جرّب اسمًا أقصر.','No results. Try a shorter name.'))}</p>`;
+}
+$('cpu-search-input').addEventListener('input',renderCpuSearch);$('cpu-brand').addEventListener('change',renderCpuSearch);
+$('cpu-search-results').addEventListener('click',e=>{
+ const b=e.target.closest('[data-cpu-choice]');if(!b)return;
+ const item=matchingCpuResults().find(c=>(c.id||c.name)===b.dataset.cpuChoice);if(!item)return;
+ if(item.available){$('cpu').value=item.id;$('cpu').dispatchEvent(new Event('change',{bubbles:true}));$('cpu-search-status').textContent=text('تم اختيار: ','Selected: ')+item.name;cpuPop.hidden=true;}
+ else {$('cpu-search-status').innerHTML=`<b>${escapeHtml(text('معاينة مواصفات فقط، ليست اختيارًا للجهاز','Specs preview only, not applied to your rig'))}</b><br><strong dir="ltr">${escapeHtml(item.name)}</strong> · ${item.year}<br>${escapeHtml(text('مواصفاته موثّقة، لكن لا توجد درجة أداء مُعايرة له في الموقع. لم يتغير المعالج الحالي ولا النتائج.','Verified specifications, but no calibrated performance rating in this site. Your active CPU and results are unchanged.'))} <a target="_blank" rel="noopener" href="${escapeHtml(item.source)}">${escapeHtml(text('مصدر المواصفات','Specification source'))}</a>`;}
+});
+$('device-type')?.addEventListener('change',renderCpuSearch);
+// Replace only the model lookup listener, preserving phone detection and other tools.
+const oldPhone=$('phone-model');const phoneInput=oldPhone.cloneNode(true);oldPhone.replaceWith(phoneInput);phoneInput.removeAttribute('list');
+const phoneBox=phoneInput.closest('.field');phoneBox.classList.add('find-compact','phone-find');
+phoneBox.querySelector('label').dataset.ar='ابحث عن موديل هاتفك';phoneBox.querySelector('label').dataset.en='Find your phone model';
+phoneInput.placeholder='Galaxy, Redmi, realme...';
+const phoneFilters=document.createElement('div');phoneFilters.className='model-filters';phoneFilters.innerHTML=`<label><span data-ar="الشركة" data-en="Brand">الشركة</span><select id="phone-brand"><option value="all" data-ar="كل الشركات" data-en="All brands">كل الشركات</option><option>Samsung</option><option>Xiaomi</option><option>Realme</option><option value="other" data-ar="شركات أخرى" data-en="Other brands">شركات أخرى</option></select></label><label><span data-ar="سنة الإصدار الموثّقة" data-en="Verified release year">سنة الإصدار الموثّقة</span><select id="phone-year"><option value="all" data-ar="كل السنوات" data-en="All years">كل السنوات</option>${[2021,2022,2023,2024,2025,2026].map(y=>`<option>${y}</option>`).join('')}</select></label>`;
+const phoneAnchor=document.createElement('div');phoneAnchor.className='find-anchor';const phonePop=document.createElement('div');phonePop.className='find-pop';phonePop.hidden=true;phoneAnchor.append(phonePop);phoneBox.querySelector('.controls').after(phoneAnchor);phonePop.append(phoneFilters);
+const phoneResults=document.createElement('div');phoneResults.id='phone-search-results';phoneResults.className='model-results';phoneResults.setAttribute('aria-label','Phone results');phoneFilters.after(phoneResults);
+const phoneStatus=document.createElement('p');phoneStatus.id='phone-search-status';phoneStatus.className='model-status';phoneStatus.setAttribute('aria-live','polite');phoneFilters.before(phoneStatus);
+const phoneVariant=document.createElement('div');phoneVariant.id='phone-variant';phoneVariant.className='model-status';phoneBox.append(phoneVariant);
+const phoneLimit=document.createElement('p');phoneLimit.className='model-status';phoneLimit.dataset.ar='القائمة مختارة وليست كل الإصدارات. التوافق يقارن Android والرامات فقط، وليس المعالج أو FPS. نسخة Android عند الإطلاق قد تختلف عن النسخة المثبّتة عندك؛ عدّلها يدويًا بعد الاختيار.';phoneLimit.dataset.en='Selected models, not every release. Compatibility checks Android and RAM only, not chipset or FPS. Launch Android may differ from your installed version; edit it after selecting.';phoneBox.append(phoneLimit);
+function phoneBrand(n){return /Samsung/i.test(n)?'Samsung':/Xiaomi|Redmi|Poco/i.test(n)?'Xiaomi':/Realme/i.test(n)?'Realme':'other';}
+function phoneRecords(){
+ const phoneKey=n=>n.toLowerCase().replace(/^xiaomi /,'').replace(/\s*\(.*?\)/g,'').replace(/ 5g$/,'').trim();
+ const verifiedKeys=new Set(VERIFIED_PHONES.map(p=>phoneKey(p.name)));
+ const legacy=[...$('phone-list').options].map(o=>({name:o.value,verified:false})).filter(p=>!verifiedKeys.has(phoneKey(p.name)));
+ return [...VERIFIED_PHONES.map(p=>({...p,verified:true})),...legacy];
+}
+function matchingPhones(){const q=phoneInput.value.toLowerCase().trim(),b=$('phone-brand').value,y=$('phone-year').value;return phoneRecords().filter(p=>(!q||p.name.toLowerCase().includes(q))&&(b==='all'||phoneBrand(p.name)===b)&&(y==='all'||String(p.year)===y));}
+function renderPhoneSearch(){
+ const all=matchingPhones();$('phone-search-status').textContent=text(`${all.length} هاتف · عرض أول ${Math.min(12,all.length)}، اكتب أو صفّي النتائج`,`${all.length} phones · showing first ${Math.min(12,all.length)}, type or filter`);
+ phoneResults.innerHTML=all.slice(0,12).map(p=>`<button class="model-result" type="button" data-phone-choice="${escapeHtml(p.name)}"><span><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.verified?`${p.year} · Android ${p.android} · ${p.ram.join('/')} GB RAM`:text('بيانات قديمة، أدخل النسخة والرامات يدويًا','Legacy entry, enter OS and RAM manually'))}</small></span><span class="badge">${escapeHtml(p.verified?text('اختيار','Select'):text('يدوي','Manual'))}</span></button>`).join('')||`<p class="empty">${escapeHtml(text('لا توجد نتائج مطابقة.','No matching models.'))}</p>`;
+}
+function choosePhone(name){
+ const p=phoneRecords().find(p=>p.name===name);if(!p)return;phonePop.hidden=true;phoneInput.value=p.name;$('android-myram').value='';phoneVariant.replaceChildren();
+ if(!p.verified){$('android-ver').value='';$('phone-info').textContent=text('الموديل محفوظ بالقائمة القديمة، لكن مواصفاته غير متحققة هنا. اختر إصدار Android والرامات الفعليين يدويًا.','Model retained from the old list; specs are not verified here. Set your actual Android version and RAM manually.');}
+ else {
+ $('android-ver').value=String(p.android);
+ $('phone-info').dataset.ar='تم اختيار إصدار Android عند الإطلاق. اختر نسخة الرامات الفعلية، وعدّل Android لو جهازك اتحدّث.';$('phone-info').dataset.en='Launch Android selected. Choose physical RAM and adjust Android if updated.';$('phone-info').textContent=$('phone-info').dataset[lang];
+ const l=document.createElement('label');const labelText=document.createElement('span');labelText.dataset.ar='نسخة الرامات الفعلية، بدون الرام الافتراضية: ';labelText.dataset.en='Physical RAM variant, excluding virtual RAM: ';labelText.textContent=labelText.dataset[lang];l.append(labelText);
+ const select=document.createElement('select');select.id='phone-ram-variant';select.innerHTML=`<option value="" data-ar="اختر النسخة" data-en="Choose variant">${escapeHtml(text('اختر النسخة','Choose variant'))}</option>`+p.ram.map(r=>`<option value="${r}">${r} GB</option>`).join('');l.append(select);phoneVariant.append(l);
+ const region=document.createElement('p');region.dataset.ar=p.name.includes('Global')?'نسخة عالمية، الخيارات حسب المصادر المرفقة.':'الخيارات حسب المصادر المرفقة وقد تختلف حسب البلد.';region.dataset.en=p.name.includes('Global')?'Global variant; options per linked sources.':'Options per linked sources; regional variants may differ.';region.textContent=region.dataset[lang];phoneVariant.append(region);
+ (p.sources||[p.source]).forEach((url,index)=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.dataset.ar='مصدر '+(index+1)+' · ';a.dataset.en='Source '+(index+1)+' · ';a.textContent=a.dataset[lang];phoneVariant.append(a);});
+ select.addEventListener('change',()=>{$('android-myram').value=select.value;$('android-myram').dispatchEvent(new Event('change',{bubbles:true}));});
+ }
+ ['android-ver','android-myram'].forEach(id=>$(id).dispatchEvent(new Event('change',{bubbles:true})));
+ renderPhoneSearch();
+}
+phoneInput.addEventListener('input',renderPhoneSearch);phoneInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const all=matchingPhones();if(all.length===1)choosePhone(all[0].name);else phoneResults.querySelector('button')?.focus();}if(e.key==='ArrowDown'){e.preventDefault();phoneResults.querySelector('button')?.focus();}});
+$('cpu-search-input').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='Enter'){e.preventDefault();$('cpu-search-results').querySelector('button')?.focus();}});
+[phoneResults,$('cpu-search-results')].forEach(list=>list.addEventListener('keydown',e=>{const buttons=[...list.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(i<0)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();buttons[(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus();}}));
+phoneResults.addEventListener('click',e=>{const b=e.target.closest('[data-phone-choice]');if(b)choosePhone(b.dataset.phoneChoice);});['phone-brand','phone-year'].forEach(id=>$(id).addEventListener('change',renderPhoneSearch));
+const originalLanguage=applyLanguage;applyLanguage=function(){originalLanguage();syncCpuNames();renderCpuSearch();renderPhoneSearch();$('cpu-search-status').replaceChildren();};
+applyLanguage();
+
+/* ===== v4: popovers for the find widgets ===== */
+(function(){
+  const pops=()=>document.querySelectorAll('.find-pop');
+  const open=p=>{pops().forEach(x=>{if(x!==p)x.hidden=true;});p.hidden=false;};
+  const bind=(input,pop,extra)=>{
+    input.addEventListener('focus',()=>open(pop));
+    input.addEventListener('input',()=>open(pop));
+    input.addEventListener('keydown',e=>{if(e.key==='ArrowDown')open(pop);if(e.key==='Escape'){e.preventDefault();pop.hidden=true;}});
+    (extra||[]).forEach(el=>el.addEventListener('change',()=>open(pop)));
+  };
+  bind($('cpu-search-input'),cpuPop,[$('cpu-brand')]);
+  bind(phoneInput,phonePop,[$('phone-brand'),$('phone-year')]);
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.find-compact'))pops().forEach(p=>p.hidden=true);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')pops().forEach(p=>p.hidden=true);});
+})();
+
+/* ===== v4: card spotlight (one rAF-throttled listener, desktop only) ===== */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+  let raf=0,ev=null;
+  $('catalog-grid').addEventListener('pointermove',e=>{
+    ev=e;if(raf)return;
+    raf=requestAnimationFrame(()=>{raf=0;const c=ev.target.closest&&ev.target.closest('.app-card');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px');});
+  },{passive:true});
+}
+
+/* ===== v4: RigReady assistant (offline: uses the site's own data + price tables) ===== */
+(function(){
+  const fab=$('rr-chat-fab'),box=$('rr-chat'),log=$('rr-log'),form=$('rr-form'),inp=$('rr-input');
+  const AR_DIGITS='٠١٢٣٤٥٦٧٨٩';
+  const norm=s=>String(s).toLowerCase().replace(/[٠-٩]/g,d=>AR_DIGITS.indexOf(d)).replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+  const IDX=APPS.map(a=>({a,n:norm(a.name)}));
+  const ALIAS=[['جتا','gta-v'],['جي تي ايه','gta-v'],['gta','gta-v'],['جراند ثفت','gta-v'],['فالورانت','valorant'],['فالرنت','valorant'],['ماينكرافت','minecraft'],['ماين كرافت','minecraft'],['ببجي','pubg'],['فورتنايت','fortnite'],['فورت نايت','fortnite'],['وورزون','warzone'],['كول اوف ديوتي','warzone'],['cod','warzone'],['فيفا','fc-24'],['fifa','fc-24'],['سايبربانك','cyberpunk-2077'],['ويتشر','witcher-3'],['ريد ديد','rdr2'],['ايلدن رينج','elden-ring'],['كونتر','cs2'],['csgo','cs2'],['cs go','cs2'],['ليج اوف ليجندز','lol'],['league','lol'],['دوتا','dota-2'],['روكيت ليج','rocket-league'],['ابيكس','apex-legends'],['اوفرواتش','overwatch-2'],['سبايدرمان','spiderman-remastered'],['سبايدر مان','spiderman-remastered'],['ريزيدنت ايفل','re4-remake'],['هوجورتس','hogwarts-legacy'],['هاري بوتر','hogwarts-legacy'],['فورزا','forza-horizon-5'],['ستارفيلد','starfield'],['جود اوف وور','god-of-war'],['رينبو','r6-siege'],['بلدرز جيت','baldurs-gate-3'],['الان ويك','alan-wake-2'],['هورايزن','horizon-fw']].map(([k,id])=>[norm(k),id]).filter(([,id])=>appById(id));
+  const STOP=new Set(norm('لعبه العبه تشغيل اشغل تشغل يشغل هل ايه اي متطلبات مواصفات عايز عاوز اريد ابغي جهاز احسن ارخص سعر بكام كام في علي على عن ده دي game games the for what are can run requirements specs system pc best cheapest price to play how much do need of is my budget ميزانيه ميزانيتي دولار usd 4k 1080p 1440p 2k fhd qhd برنامج تطبيق').split(' '));
+  const SUGGEST=['GTA V','Valorant','Cyberpunk 2077','Minecraft','Fortnite'];
+  const TIERS=[[45,['مقبول','Playable']],[68,['جيد','Good']],[88,['ممتاز','Excellent']]];
+  const byPrice=(list,P)=>list.filter(x=>P[x.id]).sort((a,b)=>P[a.id]-P[b.id]);
+  let CS,GS;const lists=()=>{CS=CS||byPrice(CPUS,PRICE_CPU);GS=GS||byPrice(GPUS,PRICE_GPU);};
+  const RAMS=[8,16,32,64];
+
+  function findApps(q){
+    const qn=norm(q),out=new Map();
+    ALIAS.forEach(([k,id])=>{const hit=/[\u0600-\u06FF]/.test(k)?qn.includes(k):(' '+qn+' ').includes(' '+k+' ');if(hit)out.set(id,Math.max(out.get(id)||0,2));});
+    const toks=qn.split(' ').filter(t=>t&&!STOP.has(t)&&(t.length>=3||/^\d+$/.test(t)));
+    if(toks.length)IDX.forEach(({a,n})=>{let m=0;toks.forEach(t=>{if(n.includes(t))m++;});const r=m/toks.length;if(m&&r>=.6&&toks.some(t=>t.length>=3&&n.includes(t)))out.set(a.id,Math.max(out.get(a.id)||0,r+(n.includes(toks.join(' '))?.5:0)));});
+    return [...out].map(([id,s])=>[appById(id),s]).sort((x,y)=>y[1]-x[1]||x[0].name.length-y[0].name.length).map(x=>x[0]);
+  }
+  function parseBudget(q){
+    const s=String(q).replace(/[٠-٩]/g,d=>AR_DIGITS.indexOf(d)).replace(/,/g,'');
+    const m=s.match(/\$\s*(\d{2,5})/)||s.match(/(\d{2,5})\s*(?:\$|usd|dollars?|دولار)/i)||s.match(/(?:budget|ميزاني)[^\d]{0,8}(\d{2,5})/i);
+    return m?Number(m[1]):null;
+  }
+  function parseRes(q){const s=q.toLowerCase();return /4k|2160|uhd|فور ?كي/.test(s)?'4k':/1440|2k|qhd/.test(s)?'1440p':/1080|fhd/.test(s)?'1080p':rig.resolution;}
+
+  // cheapest CPU+GPU+RAM that reaches minScore (lists are price-sorted, so we can prune early)
+  function cheapestBuild(app,res,minScore){
+    lists();let best=null;
+    for(const c of CS){if(best&&PRICE_CPU[c.id]>=best.cost)break;
+      for(const g of GS){const base=PRICE_CPU[c.id]+PRICE_GPU[g.id];if(best&&base+PRICE_RAM[8]>=best.cost)break;
+        for(const r of RAMS){const cost=base+PRICE_RAM[r];if(best&&cost>=best.cost)break;
+          const e=evaluate(app,{cpu:c.id,gpu:g.id,ram:r,resolution:res});
+          if(e.score>=minScore){best={c,g,r,cost,e};break;}}}}
+    return best;
+  }
+  function bestWithin(app,res,cap){
+    lists();let best=null;
+    for(const c of CS){for(const g of GS){const base=PRICE_CPU[c.id]+PRICE_GPU[g.id];if(base+PRICE_RAM[8]>cap)break;
+      for(const r of RAMS){const cost=base+PRICE_RAM[r];if(cost>cap)break;
+        const e=evaluate(app,{cpu:c.id,gpu:g.id,ram:r,resolution:res});
+        if(!best||e.score>best.e.score||(e.score===best.e.score&&cost<best.cost))best={c,g,r,cost,e};}}}
+    return best;
+  }
+  function requirements(app,res){
+    lists();const isG=app.type==='game';
+    const gpuNeed=app.gpu*(isG?(res==='4k'?1.75:res==='1440p'?1.3:1):1),vramNeed=app.vram*(isG&&res==='4k'?1.4:1);
+    return {c:CS.find(x=>x.score>=app.cpu),g:GS.find(x=>x.score>=gpuNeed&&x.vram>=vramNeed)};
+  }
+  const bdi=s=>`<bdi dir="ltr">${escapeHtml(s)}</bdi>`;
+  const metric=(app,e)=>app.type==='game'?`≈ ${e.fps} FPS · ${e.score}%`:`${e.score}%`;
+  const ltr=s=>`<bdi dir="ltr">${escapeHtml(s)}</bdi>`;
+  const chip=n=>`<button type="button" class="chip rr-chip" data-rr-ask="${escapeHtml(n)}">${escapeHtml(n)}</button>`;
+  const part=(l,v)=>`<div class="rr-part"><span class="muted">${escapeHtml(l)}</span> ${bdi(v)}</div>`;
+  const buildLine=b=>part(text('المعالج','CPU'),b.c.name)+part(text('الكرت','GPU'),b.g.name)+part('RAM',b.r+' GB');
+
+  function answer(app,q,others){
+    const res=parseRes(q),budget=parseBudget(q),isG=app.type==='game',rq=requirements(app,res),mine=evaluate(app,rig);
+    let h=`<strong>${escapeHtml(app.name)}</strong> <span class="badge">${escapeHtml(isG?text('لعبة','Game'):text('برنامج','App'))}</span> <span class="badge">${res==='4k'?'4K':res}</span>`;
+    h+=`<div class="rr-sec">${escapeHtml(text('المتطلبات التقديرية','ESTIMATED REQUIREMENTS'))}</div><ul class="rr-list">`
+      +`<li>${escapeHtml(text('المعالج','CPU'))}: ${rq.c?'≈ '+bdi(rq.c.name):escapeHtml(text('أقوى معالج متاح','top-tier CPU'))}</li>`
+      +`<li>${escapeHtml(text('كرت الشاشة','GPU'))}: ${rq.g?'≈ '+bdi(rq.g.name):escapeHtml(text('أقوى كرت متاح','top-tier GPU'))}</li>`
+      +`<li>${ltr('RAM '+app.ram+' GB · VRAM ≥ '+app.vram+' GB')}</li></ul>`;
+    h+=`<div class="rr-sec">${escapeHtml(text('أرخص جهاز حسب مستوى الأداء','CHEAPEST RIG BY PERFORMANCE'))}</div>`;
+    const rows=[];
+    TIERS.forEach(([min,lab])=>{const b=cheapestBuild(app,res,min);if(!b)return;const last=rows[rows.length-1];const t=text(lab[0],lab[1]);
+      if(last&&last.b.c.id===b.c.id&&last.b.g.id===b.g.id&&last.b.r===b.r)last.labs.push(t);else rows.push({b,labs:[t]});});
+    h+=rows.length?rows.map(({b,labs})=>`<div class="rr-tier"><div class="rr-tier-h"><b>${escapeHtml(labs.join(' / '))}</b><span class="rr-price">$${b.cost}</span></div><div>${buildLine(b)}</div><small>${ltr(metric(app,b.e))}</small></div>`).join('')
+      :`<p class="muted">${escapeHtml(text('حتى أقوى قطع الموقع لا تحقق مستوى مقبولاً لهذا العنوان.','Even the strongest parts on this site cannot reach a playable level.'))}</p>`;
+    if(budget){const b=bestWithin(app,res,budget);
+      h+=`<div class="rr-sec">${escapeHtml(text('أفضل أداء ضمن $'+budget,'BEST WITHIN $'+budget))}</div>`
+        +(b?`<div class="rr-tier"><div class="rr-tier-h"><b>${escapeHtml(text('أفضل اختيار','Best pick'))}</b><span class="rr-price">$${b.cost}</span></div><div>${buildLine(b)}</div><small>${ltr(metric(app,b.e))}</small></div>`
+          :`<p class="muted">${escapeHtml(text('الميزانية أقل من أرخص تجميعة متاحة.','Budget is below the cheapest available build.'))}</p>`);}
+    h+=`<p class="rr-note" style="margin-top:10px">${escapeHtml(text('جهازك الحالي','Your current rig'))}: <strong class="rating ${mine.rating}">${ltr(isG?`≈ ${mine.fps} FPS · ${mine.score}%`:mine.score+'%')}</strong></p>`;
+    h+=`<div class="rr-actions"><button type="button" class="btn" data-rr-detail="${escapeHtml(app.id)}">${escapeHtml(text('التحليل الكامل','Full analysis'))}</button><button type="button" class="btn btn-purple" data-rr-upg="${escapeHtml(app.id)}">${escapeHtml(text('اقتراح ترقية','Upgrade advisor'))}</button></div>`;
+    if(others.length)h+=`<div class="rr-note">${escapeHtml(text('تقصد غيرها؟','Did you mean:'))}</div><div class="rr-chips">${others.map(a=>chip(a.name)).join('')}</div>`;
+    h+=`<span class="rr-note">${escapeHtml(text('أسعار تقريبية بالدولار لقطع جديدة (معالج + كرت + رامات) بدون الكيس واللوحة والباور. الأداء تقدير وليس اختبار فعلي. اكتب 4K أو 1440p أو "ميزانيتي 500$" لتخصيص الرد.','Approximate USD prices for new CPU + GPU + RAM only (no case, motherboard or PSU). Performance is estimated, not benchmarked. Add 4K, 1440p or "budget $500" to refine.'))}</span>`;
+    return h;
+  }
+  const welcome=()=>`${escapeHtml(text('أهلاً! اكتب اسم أي لعبة وهقولك متطلباتها وأرخص جهاز يشغّلها. تقدر كمان تضيف الدقة أو الميزانية.','Hi! Type any game and I will show its requirements and the cheapest rig that runs it. You can add a resolution or budget too.'))}<div class="rr-chips">${SUGGEST.map(chip).join('')}</div>`;
+  function reply(q){
+    if(/^\s*(hi|hello|hey|مرحبا|اهلا|أهلا|سلام|هاي|ازيك)\s*$/i.test(q))return welcome();
+    const found=findApps(q);
+    if(!found.length)return `${escapeHtml(text('ملقيتش اللعبة دي في الكتالوج. جرّب اسمها بالإنجليزي أو اختر:','I could not find that title. Try its English name or pick:'))}<div class="rr-chips">${SUGGEST.map(chip).join('')}</div>`;
+    return answer(found[0],q,found.slice(1,4));
+  }
+  function add(role,html){const d=document.createElement('div');d.className='rr-msg '+(role==='u'?'rr-user':'rr-bot');if(role==='u')d.textContent=html;else d.innerHTML=html;log.append(d);log.scrollTop=log.scrollHeight;return d;}
+  function send(q){q=q.trim();if(!q)return;add('u',q);const t=add('b','<span class="rr-dots"><i></i><i></i><i></i></span>');
+    setTimeout(()=>{t.innerHTML=reply(q);log.scrollTop=Math.max(0,t.offsetTop-log.offsetTop-8);},320);}
+  function toggle(on){box.hidden=!on;fab.setAttribute('aria-expanded',String(on));if(on){if(!log.children.length)add('b',welcome());inp.focus({preventScroll:true});}}
+  fab.addEventListener('click',()=>toggle(box.hidden));
+  $('rr-close').addEventListener('click',()=>{toggle(false);fab.focus();});
+  box.addEventListener('keydown',e=>{if(e.key==='Escape'){toggle(false);fab.focus();}});
+  form.addEventListener('submit',e=>{e.preventDefault();const v=inp.value;inp.value='';send(v);});
+  log.addEventListener('click',e=>{
+    const ask=e.target.closest('[data-rr-ask]'),det=e.target.closest('[data-rr-detail]'),upg=e.target.closest('[data-rr-upg]');
+    if(ask)send(ask.dataset.rrAsk);
+    else if(det)renderDetail(det.dataset.rrDetail);
+    else if(upg){const s=$('upgrade-title');if([...s.options].some(o=>o.value===upg.dataset.rrUpg))s.value=upg.dataset.rrUpg;activateTab('upgrade');toggle(false);}
+  });
+  const setLang=()=>{inp.placeholder=text('اسم لعبة... مثال: GTA V 4K','Game name… e.g. GTA V 4K');fab.setAttribute('aria-label',text('افتح مساعد RigReady','Open RigReady assistant'));$('rr-close').setAttribute('aria-label',text('إغلاق','Close'));};
+  const prevLang=applyLanguage;applyLanguage=function(){prevLang();setLang();};setLang();
+})();
+
+</script>
+</body>
+</html>
